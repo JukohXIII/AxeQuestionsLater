@@ -44,6 +44,10 @@ public class EnemyConfig : ScriptableObject
     public float hitstunFallGravity = 30f; //extra downward pull while falling in hitstun.
     public float deathDelay = 1f;
 
+    [Header("UI")]
+    [Tooltip("Extra height of the target health bar above the collider, in world units")]
+    public float healthBarOffset = 0f;
+
     [Header("Platform navigation")]
     public bool usePlatformNavigation = true;
     [Tooltip("Distance kept from a platform's edge when taking off.")]

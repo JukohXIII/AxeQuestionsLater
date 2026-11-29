@@ -33,12 +33,18 @@ MonoBehaviour:
   retreatDuration: 0.4
   retreatSpeedMultiplier: 1.5
   hitstunDuration: 0.4
+  settleTime: 0.1
   knockdownDuration: 1.5
   knockdownDelay: 0.6
   hitstunFallGravity: 10
   deathDelay: 1.5
+  healthBarOffset: 0.4
   usePlatformNavigation: 1
   launchInset: -0.2
   landingMargin: -0.2
   jumpReachSafety: 0.85
   souls: 5
+  idleClip: Mob_01_idle
+  walkClip: Mob_01_walk
+  hitClip: Mob_01_getHit
+  dyingClip: Mob_01_dying

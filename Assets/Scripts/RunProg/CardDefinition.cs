@@ -16,6 +16,7 @@ public class CardDefinition : ScriptableObject
     [TextArea] public string description;
     public Sprite icon;
     public List<CardEffect> effects = new();
+    public List<CardBehaviour> behaviours = new();
     [Min(0)]public int maxStacks = 1;
     [Min(0f)] public float weight = 1f;
     public CardRarity rarity = CardRarity.Common;

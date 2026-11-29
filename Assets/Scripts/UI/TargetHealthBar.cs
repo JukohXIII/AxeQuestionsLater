@@ -14,14 +14,17 @@ public class TargetHealthBar : MonoBehaviour
     [SerializeField] private GameObject root;   // visual root, toggled (this script must stay active)
     [SerializeField] private Image fill;
     [SerializeField] private Image trail;       // optional
-
+    [SerializeField] private RectTransform iconRow;
+    [SerializeField] private StatusIcon iconPrefab;
     private readonly List<(Health health, float damage)> hitsThisFrame = new();
+    private readonly List<StatusIcon> icons = new();
     private Health target;
     private Collider2D targetCollider;
     private Transform player;
     private Camera cam;
     private float trailRatio;
     private float trailHold;
+    private float extraOffset;   // per enemy type, from its config
     private float lingerTimer;
     private bool dying;
 
@@ -51,6 +54,7 @@ public class TargetHealthBar : MonoBehaviour
 
         float ratio = Ratio(target);
         fill.fillAmount = ratio;
+        RefreshIcons();
 
         if (trail != null)
         {
@@ -68,7 +72,7 @@ public class TargetHealthBar : MonoBehaviour
 
         if (cam == null) cam = Camera.main;
         Bounds bounds = targetCollider.bounds;
-        Vector3 above = new Vector3(bounds.center.x, bounds.max.y + OffsetAboveEnemy, 0f);
+        Vector3 above = new Vector3(bounds.center.x, bounds.max.y + OffsetAboveEnemy + extraOffset, 0f);
         Vector3 screen = cam.WorldToScreenPoint(above);
         root.transform.position = new Vector3(Mathf.Round(screen.x), Mathf.Round(screen.y), 0f);
     }
@@ -98,6 +102,7 @@ public class TargetHealthBar : MonoBehaviour
         {
             target = best;
             targetCollider = best.GetComponent<Collider2D>();
+            extraOffset = best.TryGetComponent(out EnemyController enemy) ? enemy.Config.healthBarOffset : 0f;
             trailRatio = Ratio(best);
         }
 
@@ -115,5 +120,22 @@ public class TargetHealthBar : MonoBehaviour
         target = null;
         dying = false;
         if (root != null) root.SetActive(false);
+    }
+
+    void RefreshIcons()
+    {
+        int used = 0;
+        if (target != null && target.TryGetComponent(out StatusEffects fx))
+        {
+            for (int i = 0; i < fx.Statuses.Count; i++)
+            {
+                Status status = fx.Statuses[i];
+                if (!status.ShowsIcon) continue;
+
+                if (used == icons.Count) icons.Add(Instantiate(iconPrefab, iconRow));
+                icons[used++].Show(status.Definition.icon, status.Label);
+            }
+        }
+        for (int i = used; i < icons.Count; i++) icons[i].Hide();
     }
 }

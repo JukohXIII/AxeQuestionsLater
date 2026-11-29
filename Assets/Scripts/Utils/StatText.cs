@@ -17,6 +17,8 @@ public static class StatText
         StatType.LifeSteal      => "Life steal",
         StatType.KnockbackTaken => "Knockback taken",
         StatType.HealingPower   => "Healing power",
+        StatType.BurnDamage     => "Burn damage",
+        StatType.PoisonDamage   => "Poison damage",
         _ => stat.ToString()
     };
 

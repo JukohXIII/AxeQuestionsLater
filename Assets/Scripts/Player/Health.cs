@@ -8,7 +8,7 @@ public class Health : MonoBehaviour
     [SerializeField] private float maxDamagePercent = 100f;
     private Rigidbody2D rb;
     public int GuardFacing { get; set; }
-    public System.Action OnBlocked;
+    public event Action OnBlocked;
     public float MaxHealth => maxDamagePercent;
     public float CurrentHealth => maxDamagePercent - damagePercent;
     public float DamagePercent => damagePercent;
@@ -20,7 +20,7 @@ public class Health : MonoBehaviour
     public bool IsInvincible { get; set; }
     public float KnockbackTakenMultiplier { get; set; } = 1f;
     public event Action OnHit;
-    public Action OnDeath;
+    public event Action OnDeath;
     public bool HideInvincibleBlink { get; set; }
     public float LastGuardCost { get; private set; }
     // Raised after any hit that dealt damage (not on blocks): the hit entity and the damage dealt
@@ -57,6 +57,19 @@ public class Health : MonoBehaviour
         else
         {
             OnHit?.Invoke();
+        }
+    }
+
+    // Damage over time: no knockback, no hitstun, ignores i-frames.
+    // Deliberately does NOT raise OnAnyDamaged: the target health bar must not jump to a burning enemy.
+    public void TakeDot(float amount)
+    {
+        if (IsDead || amount <= 0f) return;
+        damagePercent += amount;
+        if (damagePercent >= maxDamagePercent)
+        {
+            IsDead = true;
+            OnDeath?.Invoke();
         }
     }
 

@@ -84,10 +84,8 @@ public class EnemySpawner : MonoBehaviour
 
     private void Spawn(GameObject prefab)
     {
-        Debug.Log($"Spawn demandé : prefab={prefab}, points={spawnPoints.Length}");
         if (prefab == null || spawnPoints.Length == 0)
         {
-            Debug.LogWarning("Spawn impossible : prefab null ou aucun point de spawn", this);
             return;
         }
 

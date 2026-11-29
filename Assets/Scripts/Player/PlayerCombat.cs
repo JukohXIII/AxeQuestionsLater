@@ -358,6 +358,7 @@ public class PlayerCombat : MonoBehaviour
                             ComboCounter.AddHit();
                             CurrentAnimation = currentAttack.animationName;   // connected: swap to the hit version
                             ApplyLifeSteal(dealt);
+                            CombatEvents.RaisePlayerHit(new HitInfo(targetHealth, dealt, currentAttack.heavyHit, HitSource.Melee));   // <- new
                             AudioManager.Play(currentAttack.heavyHit ? Sfx.HitHeavy : Sfx.Hit);
                             StartCoroutine(HitStop(hitStopDuration / AttackSpeedMultiplier));
                         }
@@ -468,7 +469,9 @@ public class PlayerCombat : MonoBehaviour
         heldTarget.Release();
         if (heldTarget.TryGetComponent(out ThrownCollateral collateral)) collateral.Launch();
         float dealt = PlayerStats.Apply(StatType.Damage, t.damage);
-        heldTarget.GetComponent<Health>().TakeHit(dealt, dir, t.knockback, t.causesKnockdown);
+        Health thrown = heldTarget.GetComponent<Health>();
+        thrown.TakeHit(dealt, dir, t.knockback, t.causesKnockdown);
+        CombatEvents.RaisePlayerHit(new HitInfo(thrown, dealt, true, HitSource.Throw));
         ComboCounter.AddHit();
         ApplyLifeSteal(dealt);
         AudioManager.Play(Sfx.HitHeavy);

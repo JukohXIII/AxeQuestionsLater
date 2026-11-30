@@ -471,7 +471,7 @@
                 {
                     "name": "",
                     "id": "f496b3d1-191e-433c-a28b-9eece80af599",
-                    "path": "<Gamepad>/rightShoulder",
+                    "path": "<Gamepad>/buttonEast",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Gamepad",
@@ -482,7 +482,7 @@
                 {
                     "name": "",
                     "id": "26456767-2c61-4d26-80bb-d9452b0c0745",
-                    "path": "<XInputController>/rightShoulder",
+                    "path": "<XInputController>/buttonEast",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Joystick",
@@ -504,7 +504,7 @@
                 {
                     "name": "",
                     "id": "5ac76427-54e5-4bc4-bdb5-39c7c3c91bbc",
-                    "path": "<XInputController>/buttonEast",
+                    "path": "<XInputController>/rightShoulder",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Joystick",
@@ -515,7 +515,7 @@
                 {
                     "name": "",
                     "id": "3cff0d15-e921-4b88-b7df-55bb1a40272f",
-                    "path": "<Gamepad>/buttonEast",
+                    "path": "<Gamepad>/rightShoulder",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Gamepad",
@@ -563,6 +563,28 @@
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
+                    "action": "ThrowAxe",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "50bbcc11-c5f2-4799-b855-a42e959c123a",
+                    "path": "<XInputController>/rightTrigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
+                    "action": "ThrowAxe",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "cc2995ad-1c86-4b51-a88d-f3b1b9efbb2b",
+                    "path": "<Gamepad>/rightTrigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Gamepad",
                     "action": "ThrowAxe",
                     "isComposite": false,
                     "isPartOfComposite": false

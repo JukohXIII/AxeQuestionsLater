@@ -66,7 +66,7 @@ public class PlayerMovement : MonoBehaviour
     public bool IsGrounded => isGrounded;
     public bool IsDashing => isDashing;
     public bool CanDashAttack => isDashing || dashAttackWindowTimer > 0;
-    private bool CanJumpNow => !isDashing && playerCombat.state != PlayerCombat.PlayerState.Grabbing && !playerCombat.IsHurt && !playerGuard.IsInBlockstun;
+    private bool CanJumpNow => !isDashing && playerCombat.state != PlayerCombat.PlayerState.Grabbing && !playerCombat.IsHurt && !playerGuard.IsInBlockstun && (playerCombat.state != PlayerCombat.PlayerState.Attacking || playerCombat.CanDashCancel);
     private PlayerGuard playerGuard;
 
 
@@ -377,6 +377,7 @@ public class PlayerMovement : MonoBehaviour
             }
             else
             {
+                if (playerCombat.state == PlayerCombat.PlayerState.Attacking) playerCombat.EndAttack();
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpVelocity);
                 isGrounded = false;
                 AudioManager.Play(Sfx.Jump);
@@ -384,6 +385,7 @@ public class PlayerMovement : MonoBehaviour
         }
         else if (value.isPressed && !isGrounded && airJumpsRemaining > 0 && CanJumpNow)
         {
+            if (playerCombat.state == PlayerCombat.PlayerState.Attacking) playerCombat.EndAttack();
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpVelocity);
             airJumpsRemaining--;
             AudioManager.Play(Sfx.AirJump);

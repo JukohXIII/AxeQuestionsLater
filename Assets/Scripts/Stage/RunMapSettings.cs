@@ -1,4 +1,3 @@
-using UnityEditor.SceneManagement;
 using UnityEngine;
 
 // Content of the map generator. Lives in Resources so RunMap can find it from any scene.

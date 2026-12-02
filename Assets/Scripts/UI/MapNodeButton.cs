@@ -14,7 +14,6 @@ public class MapNodeButton : MonoBehaviour, ISelectHandler, IDeselectHandler, IP
     private static readonly Color LockedColor = new Color(0.4f, 0.4f, 0.45f);
 
     [SerializeField] private Image icon;                  // reward type; also the Button's target graphic
-    [SerializeField] private Image stageIcon;             // optional: environment of the stage
     [SerializeField] private GameObject selectionFrame;   // shown while the node has focus
     
     [Header("Reward icons")]
@@ -31,17 +30,6 @@ public class MapNodeButton : MonoBehaviour, ISelectHandler, IDeselectHandler, IP
 
         icon.sprite = IconFor(node.reward);
         icon.color = isCurrent ? CurrentColor : (reachable ? ReachableColor : LockedColor);
-
-        if (stageIcon != null)
-        {
-            bool hasStageIcon = node.stage != null && node.stage.mapIcon != null;
-            stageIcon.enabled = hasStageIcon;
-            if (hasStageIcon)
-            {
-                stageIcon.sprite = node.stage.mapIcon;
-                stageIcon.color = icon.color;
-            }
-        }
 
         button.interactable = reachable;
         button.onClick.RemoveAllListeners();

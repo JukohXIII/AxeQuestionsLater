@@ -2521,7 +2521,7 @@ Animator:
   m_GameObject: {fileID: 292376348}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: fc22cb8c5e3cda644900f7599845d8df, type: 2}
+  m_Controller: {fileID: 22100000, guid: 446049c38be1437a8a46b255f89ef813, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -2726,7 +2726,7 @@ Animator:
   m_GameObject: {fileID: 350321798}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 6de36646e102b47488757097be289c59, type: 2}
+  m_Controller: {fileID: 22100000, guid: 1865a7fbbb6d434e829f02f58e985bf1, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -4152,7 +4152,7 @@ Animator:
   m_GameObject: {fileID: 964307486}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: c5d412c8161ed864a92df414dab020a4, type: 2}
+  m_Controller: {fileID: 22100000, guid: 658cbd8732ad4bf78f6bc17a689dc292, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -4741,6 +4741,7 @@ GameObject:
   - component: {fileID: 1767519499}
   - component: {fileID: 1767519501}
   - component: {fileID: 1767519500}
+  - component: {fileID: 1767519502}
   m_Layer: 0
   m_Name: Axe_rune_stone
   m_TagString: Untagged
@@ -4831,6 +4832,18 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.1433148, y: 1.5212398}
   m_EdgeRadius: 0
+--- !u!114 &1767519502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1767519498}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f1f41df7d788fb41a527a90bcef57ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StationLevitation
 --- !u!1 &1781203907
 GameObject:
   m_ObjectHideFlags: 0

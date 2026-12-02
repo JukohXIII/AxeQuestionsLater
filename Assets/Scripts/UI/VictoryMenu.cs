@@ -23,6 +23,13 @@ public class VictoryMenu : MonoBehaviour
 
     public void MainMenu()
     {
+        RunData.EndRun();
         SceneManager.LoadScene(mainMenuScene);
+    }
+
+    public void BackToHub()
+    {
+        RunData.ContinueRun();
+        SceneManager.LoadScene(RunMap.HubScene);
     }
 }

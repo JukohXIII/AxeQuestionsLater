@@ -6,9 +6,14 @@ using UnityEngine.UI;
 
 public class MapScreen : MonoBehaviour
 {
-    private const float FloorSpacing = 200f;
+    private const float FloorSpacing = 280f;
     private const float NodeSpacing = 140f;
     private const float LineThickness = 6f;
+    private const float DimLineThickness = 3f;
+    private const float NodeRadius = 56f;   // links stop at the edge of the nodes
+    private static readonly Color AvailableLink = Color.white;
+    private static readonly Color TakenLink = new Color(1f, 0.85f, 0.3f);
+    private static readonly Color DimLink = new Color(1f, 1f, 1f, 0.15f);
     [SerializeField] private RectTransform container; 
     [SerializeField] private MapNodeButton nodePrefab;
     [SerializeField] private Image linePrefab;
@@ -16,6 +21,7 @@ public class MapScreen : MonoBehaviour
     [SerializeField] private TMP_Text statusLabel;
 
     private readonly Dictionary<MapNode, MapNodeButton> buttons = new();
+    private readonly List<(MapNode from, MapNode to, Image image)> links = new();
     private bool leaving;
     private MapNodeButton firstReachable;   // fallback focus
 
@@ -37,7 +43,7 @@ public class MapScreen : MonoBehaviour
             foreach (var node in floor)
             {
                 foreach (var next in node.next)
-                    DrawLine(PositionOf(node), PositionOf(next));
+                    links.Add((node, next, DrawLine(PositionOf(node), PositionOf(next))));
 
                 var button = Instantiate(nodePrefab, container);
                 ((RectTransform)button.transform).anchoredPosition = PositionOf(node);
@@ -47,14 +53,29 @@ public class MapScreen : MonoBehaviour
     }
 
     // Lines are created first and pushed behind the nodes
-    void DrawLine(Vector2 a, Vector2 b)
+    Image DrawLine(Vector2 a, Vector2 b)
     {
         Image line = Instantiate(linePrefab, container);
         RectTransform rect = line.rectTransform;
         rect.anchoredPosition = (a + b) / 2f;
-        rect.sizeDelta = new Vector2(Vector2.Distance(a, b), LineThickness);
+        rect.sizeDelta = new Vector2(Mathf.Max(0f, Vector2.Distance(a, b) - 2f * NodeRadius), LineThickness);
         rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg);
         rect.SetAsFirstSibling();
+        return line;
+    }
+
+    // Gold: the route already taken. White: the links you can follow now. Faint: everything else.
+    void RefreshLinks()
+    {
+        foreach (var (from, to, image) in links)
+        {
+            bool taken = RunMap.WasTaken(from, to);
+            bool available = !taken && from == RunMap.Current;
+
+            image.color = taken ? TakenLink : available ? AvailableLink : DimLink;
+            RectTransform rect = image.rectTransform;
+            rect.sizeDelta = new Vector2(rect.sizeDelta.x, taken || available ? LineThickness : DimLineThickness);
+        }
     }
 
     Vector2 PositionOf(MapNode node)
@@ -69,6 +90,7 @@ public class MapScreen : MonoBehaviour
     void Refresh()
     {
         firstReachable = null;
+        RefreshLinks();
 
         foreach (var pair in buttons)
         {
@@ -81,9 +103,17 @@ public class MapScreen : MonoBehaviour
 
         if (statusLabel != null)
         {
-            statusLabel.gameObject.SetActive(RunData.PlayerMaxHealth > 0f);
-            statusLabel.text = $"Health {RunData.PlayerMaxHealth - RunData.PlayerDamage:0} / {RunData.PlayerMaxHealth:0}";
+            float max = CurrentMaxHealth();
+            statusLabel.gameObject.SetActive(max > 0f);
+            statusLabel.text = $"Health {max - RunData.PlayerDamage:0} / {max:0}";
         }
+    }
+
+    // Before the first stage of a run the max health is not saved yet: compute it from the stats instead
+    static float CurrentMaxHealth()
+    {
+        if (RunData.PlayerMaxHealth > 0f) return RunData.PlayerMaxHealth;
+        return StatBases.TryGet(StatType.MaxHealth, out float baseValue) ? PlayerStats.Apply(StatType.MaxHealth, baseValue) : 0f;
     }
 
     // Navigation does nothing without a selected object (e.g. after a click on the background): restore the focus

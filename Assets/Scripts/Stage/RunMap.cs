@@ -6,7 +6,8 @@ public static class RunMap
 {
     private const int FloorCount = 6; // start stage + 4 choices + boss
     private const int MinNodesPerfloor = 2;
-    private const int MaxNodesPerFloor = 3;
+    private const float ExtraLinkChance = 0.15f;   // chance to take the less direct step
+    private const int MaxNodesPerFloor = 4;
 
     private const float CardsWeight = 70f;
     private const float MysteryCardWeight = 30f;
@@ -16,6 +17,15 @@ public static class RunMap
     private static readonly List<List<MapNode>> floors = new();
     public static IReadOnlyList<List<MapNode>> Floors => floors;
     public static MapNode Current { get; private set; }
+    private static readonly List<MapNode> path = new();
+
+    // True if the player went from 'from' to 'to' during this run
+    public static bool WasTaken(MapNode from, MapNode to)
+    {
+        for (int i = 1; i < path.Count; i++)
+            if (path[i - 1] == from && path[i] == to) return true;
+        return false;
+    }
     public static bool IsGenerated => floors.Count > 0;
     public const string MapScene = "Map";
 
@@ -25,6 +35,7 @@ public static class RunMap
     public static void Clear()
     {
         floors.Clear();
+        path.Clear();
         Current = null;
     }
 
@@ -84,13 +95,17 @@ public static class RunMap
     {
         if (!CanChoose(node)) return false;
         Current = node;
+        path.Add(node);
         return true;
     }
 
     // Staircase: each step moves down one floor or the other, so nothing crosses
     // and every node gets at least one link in and one out.
+    // The step that keeps the two nodes closest (vertically) is preferred, to avoid long diagonals.
     static void Connect(List<MapNode> from, List<MapNode> to)
     {
+        float Position(int index, int count) => count == 1 ? 0.5f : index / (count - 1f);
+
         int i = 0, j = 0;
         from[i].next.Add(to[j]);
 
@@ -98,8 +113,19 @@ public static class RunMap
         {
             bool canAdvanceFrom = i < from.Count - 1;
             bool canAdvanceTo = j < to.Count - 1;
+            bool advanceFrom;
 
-            if (canAdvanceFrom && (!canAdvanceTo || Random.value < 0.5f)) i++;
+            if (!canAdvanceFrom) advanceFrom = false;
+            else if (!canAdvanceTo) advanceFrom = true;
+            else
+            {
+                float costFrom = Mathf.Abs(Position(i + 1, from.Count) - Position(j, to.Count));
+                float costTo = Mathf.Abs(Position(i, from.Count) - Position(j + 1, to.Count));
+                advanceFrom = Mathf.Approximately(costFrom, costTo) ? Random.value < 0.5f : costFrom < costTo;
+                if (Random.value < ExtraLinkChance) advanceFrom = !advanceFrom;
+            }
+
+            if (advanceFrom) i++;
             else j++;
 
             from[i].next.Add(to[j]);

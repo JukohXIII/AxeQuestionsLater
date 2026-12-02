@@ -548,14 +548,14 @@ MonoBehaviour:
   minHoldTime: 0.25
   forwardThrow:
     damage: 15
-    knockback: 10
+    knockback: 15
     direction: {x: 3, y: 0.3}
     causesKnockdown: 0
     animationName: Lars_throwForwards
     releaseDelay: 0.1
   backThrow:
     damage: 15
-    knockback: 10
+    knockback: 15
     direction: {x: -3, y: 0.3}
     causesKnockdown: 0
     animationName: Lars_throwBack

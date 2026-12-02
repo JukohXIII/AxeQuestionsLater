@@ -15,17 +15,38 @@ public class ThrownCollateral : MonoBehaviour
     private Collider2D self;
     private readonly HashSet<Collider2D> alreadyHit = new ();
     private Rigidbody2D rb;
+    private float impactDamage;
+    private System.Action onImpact;   // extra things the thrower wants on impact (life steal, sound…)
+    private Health health;
 
     void Awake()
     {
         self = GetComponent<Collider2D>();
         rb = GetComponent<Rigidbody2D>();
+        health = GetComponent<Health>();
     }
 
-    public void Launch()
+    public void Launch(float damage = 0f, System.Action impactCallback = null)
     {
         active = true;
         elapsed = 0f;
+        impactDamage = damage;
+        onImpact = impactCallback;
+    }
+
+    void Impact()
+    {
+        if (impactDamage <= 0f) return;   // already dealt
+        health.TakeDamage(impactDamage);
+        ComboCounter.AddHit();
+        onImpact?.Invoke();
+        impactDamage = 0f;
+    }
+
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (!active || collision.collider.CompareTag("Player")) return;   // touching Lars on release doesn't count
+        Impact();
     }
 
     void FixedUpdate()
@@ -34,8 +55,9 @@ public class ThrownCollateral : MonoBehaviour
         elapsed += Time.fixedDeltaTime;
 
         bool afterGrace = elapsed > landGrace;
-        if (elapsed > landGrace && rb.linearVelocity.magnitude < minSpeed)
+        if (elapsed > landGrace && rb.linearVelocity.magnitude < minSpeed && self.IsTouchingLayers())
         {
+            Impact();
             active = false;
             return;
         }
@@ -49,6 +71,7 @@ public class ThrownCollateral : MonoBehaviour
             float side = Mathf.Sign(hit.transform.position.x - transform.position.x);
             h.TakeHit(damage, new Vector2(side, 0.5f).normalized, knockback, false);
             ComboCounter.AddHit();
+            Impact();
             active = false;
             return;
         }

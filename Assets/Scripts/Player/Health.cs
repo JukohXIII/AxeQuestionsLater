@@ -60,6 +60,14 @@ public class Health : MonoBehaviour
         }
     }
 
+    public void TakeDamage(float damageAmount)
+    {
+        if (IsDead) return;
+        damagePercent += damageAmount;
+        OnAnyDamaged?.Invoke(this, damageAmount);
+        if (damagePercent >= maxDamagePercent) { IsDead = true; OnDeath?.Invoke(); }
+    }
+
     public void SetDamage(float amount)
     {
         damagePercent = Mathf.Clamp(amount, 0f, maxDamagePercent);

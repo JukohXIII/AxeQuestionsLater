@@ -13,4 +13,19 @@ public static class RunData
         float amount = PlayerHealing.Boost(fractionOfMax * PlayerMaxHealth);
         PlayerDamage = Mathf.Max(0f, PlayerDamage - amount);
     }
+
+    public static void EndRun()
+    {
+        RunCards.Clear();
+        PlayerDamage = 0f;
+        PlayerMaxHealth = 0f;   // hides the health label on the map until the first stage of the next run is over
+        RunMap.Generate();
+    }
+    
+    public static void ContinueRun()
+    {
+        PlayerDamage = 0f;
+        PlayerMaxHealth = 0f;
+        RunMap.Generate();
+    }
 }

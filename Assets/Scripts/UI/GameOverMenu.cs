@@ -17,9 +17,7 @@ public class GameOverMenu : MonoBehaviour
 
     public void Continue()
     {
-        RunCards.Clear();   // run bonuses (cards) end with the run
-        RunData.PlayerDamage = 0f;
-        RunMap.Generate();   // a new run starts: new map
+        RunData.EndRun();
         SceneManager.LoadScene(hubScene);
     }
 

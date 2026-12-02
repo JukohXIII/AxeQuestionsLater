@@ -11,9 +11,9 @@ public static class RunMap
     private const float CardsWeight = 70f;
     private const float MysteryCardWeight = 30f;
     private const int FirstHealFloor = 2; // the heal node can be on floors 2 to FloorCount - 2
-
+    public const string HubScene = "Hub";
+    public static bool AtBoss => Current != null && Current.reward == StageReward.Boss;
     private static readonly List<List<MapNode>> floors = new();
-
     public static IReadOnlyList<List<MapNode>> Floors => floors;
     public static MapNode Current { get; private set; }
     public static bool IsGenerated => floors.Count > 0;
@@ -61,7 +61,7 @@ public static class RunMap
 
         for (int f = 0; f < FloorCount - 1; f++)
             Connect(floors[f], floors[f + 1]);
-        
+
         Current = null;   // nothing played yet: the player picks the first node on the map
     }
 
@@ -99,7 +99,7 @@ public static class RunMap
             bool canAdvanceFrom = i < from.Count - 1;
             bool canAdvanceTo = j < to.Count - 1;
 
-            if (canAdvanceFrom && (!canAdvanceTo || Random.value < 0.5f)) i ++;
+            if (canAdvanceFrom && (!canAdvanceTo || Random.value < 0.5f)) i++;
             else j++;
 
             from[i].next.Add(to[j]);

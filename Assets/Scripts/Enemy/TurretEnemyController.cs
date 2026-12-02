@@ -4,8 +4,6 @@ using UnityEngine;
 // Reuses Recovery, Hitstun and Dead from EnemyController. Idle and Attack are replaced.
 public class TurretEnemyController : EnemyController
 {
-    private const float KnockbackMultiplier = 2f; // light and squishy: flies further than a normal mob
-    
     public const int MaxAmmo = 3;
     private const float ReloadTime = 2f;
     // Time between two throws of a burst. Matches the length of the throw clip (0.55 s)
@@ -29,7 +27,6 @@ public class TurretEnemyController : EnemyController
     protected override void Awake()
     {
         base.Awake();
-        Health.KnockbackTakenMultiplier = KnockbackMultiplier;
         ScheduleNextDecision();
     }
 

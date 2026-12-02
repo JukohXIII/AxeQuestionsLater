@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
 [Serializable]
@@ -29,19 +28,23 @@ public class EnemySpawner : MonoBehaviour
     [Tooltip("Max enemies alive at once. The rest waits.")]
     [SerializeField] private int maxAlive = 2;
     [SerializeField] private Wave[] waves;
-    private readonly List<Transform> freePoints = new List<Transform>();
+    private const float MinSpacing = 1.5f;       // a point is skipped while an enemy stands this close to it
+    private const float PointCooldown = 2f;      // seconds a point stays unused after a spawn on it
+    private const float MaxBlockedWait = 3f;     // after that, spacing is ignored so a wave never stalls
+
+    private readonly Dictionary<Transform, float> lastSpawnTime = new();
 
     public event Action<int> OnWaveStarted;   // wave index
     public event Action OnAllWavesCleared;
 
-    private readonly HashSet<Health> alive = new ();
+    private readonly HashSet<Health> alive = new();
 
     private void Start()
     {
         if (player == null)
         {
             var p = GameObject.FindGameObjectWithTag("Player");
-            if ( p != null) player = p.transform;
+            if (p != null) player = p.transform;
         }
         StartCoroutine(RunWaves());
     }
@@ -53,19 +56,17 @@ public class EnemySpawner : MonoBehaviour
             Wave wave = waves[i];
             yield return new WaitForSeconds(wave.delayBeforeWave);
             OnWaveStarted?.Invoke(i);
-            freePoints.Clear();
-            freePoints.AddRange(spawnPoints);
 
             var queue = new List<GameObject>();
             foreach (var entry in wave.entries)
-                for (int n=0; n<entry.count; n++)
+                for (int n = 0; n < entry.count; n++)
                     queue.Add(entry.prefab);
             Shuffle(queue);
 
             foreach (var prefab in queue)
             {
                 yield return new WaitUntil(() => AliveCount() < maxAlive);
-                Spawn(prefab);
+                yield return SpawnWhenClear(prefab);
                 yield return new WaitForSeconds(wave.delayBetweenSpawns);
             }
 
@@ -73,27 +74,41 @@ public class EnemySpawner : MonoBehaviour
         }
 
         OnAllWavesCleared?.Invoke();
-        
+
     }
-    
+
     private int AliveCount()
     {
         alive.RemoveWhere(h => h == null);
         return alive.Count;
     }
 
-    private void Spawn(GameObject prefab)
+    // Waits for a free spawn point instead of stacking two enemies on the same spot.
+    private IEnumerator SpawnWhenClear(GameObject prefab)
     {
-        Debug.Log($"Spawn demandé : prefab={prefab}, points={spawnPoints.Length}");
         if (prefab == null || spawnPoints.Length == 0)
         {
-            Debug.LogWarning("Spawn impossible : prefab null ou aucun point de spawn", this);
-            return;
+            yield break;
         }
+        float waited = 0f;
 
-        Transform point = PickSpawnPoint();
-        
+        while (true)
+        {
+            Transform point = PickSpawnPoint(ignoreSpacing: waited >= MaxBlockedWait);
+            if (point != null)
+            {
+                Spawn(prefab, point);
+                yield break;
+            }
+            waited += Time.deltaTime;
+            yield return null;
+        }
+    }
+
+    private void Spawn(GameObject prefab, Transform point)
+    {
         GameObject enemy = Instantiate(prefab, point.position, Quaternion.identity);
+        lastSpawnTime[point] = Time.time;
 
         if (!enemy.TryGetComponent<Health>(out var health)) return;
 
@@ -101,31 +116,34 @@ public class EnemySpawner : MonoBehaviour
         health.OnDeath += () => alive.Remove(health);
     }
 
-    private Transform PickSpawnPoint()
+    private Transform PickSpawnPoint(bool ignoreSpacing)
     {
-        if (player == null) return spawnPoints[UnityEngine.Random.Range(0, spawnPoints.Length)];
-
-        if (freePoints.Count == 0) freePoints.AddRange(spawnPoints);
-
-        var valid = new List<Transform>();
-        Transform farthest = spawnPoints[0];
-        float farthestDist = -1f;
+        var farEnough = new List<Transform>();
+        Transform farthest = null;
+        float farthestDistance = -1f;
 
         foreach (var point in spawnPoints)
         {
-            float distance = player != null 
-            ? Vector2.Distance(point.position, player.position)
-            : float.MaxValue;
-            if (distance >= minDistanceFromPlayer) valid.Add(point);
-            if (distance > farthestDist) { farthestDist = distance; farthest = point; }
+            if (!IsClear(point, ignoreSpacing)) continue;
+
+            float distance = player != null ? Vector2.Distance(point.position, player.position) : float.MaxValue;
+            if (distance >= minDistanceFromPlayer) farEnough.Add(point);
+            if (distance > farthestDistance) { farthestDistance = distance; farthest = point; }
         }
 
-        Transform chosen = valid.Count > 0 
-        ? valid[UnityEngine.Random.Range(0, valid.Count)]
-        : farthest;
+        if (farEnough.Count > 0) return farEnough[UnityEngine.Random.Range(0, farEnough.Count)];
+        return farthest;   // every free point is close to the player: take the farthest one
+    }
 
-        freePoints.Remove(chosen);
-        return chosen;
+    private bool IsClear(Transform point, bool ignoreSpacing)
+    {
+        if (lastSpawnTime.TryGetValue(point, out float t) && Time.time - t < PointCooldown) return false;
+        if (ignoreSpacing) return true;
+
+        foreach (var health in alive)
+            if (health != null && Vector2.Distance(health.transform.position, point.position) < MinSpacing)
+                return false;
+        return true;
     }
 
     private static void Shuffle<T>(List<T> list)
@@ -137,11 +155,11 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    private void OGizmosSelected()
+    private void OnGizmosSelected()
     {
         if (spawnPoints == null) return;
         Gizmos.color = Color.green;
         foreach (var p in spawnPoints)
-            if (p != null) Gizmos.DrawWireSphere(p.position, 0.4f);    
+            if (p != null) Gizmos.DrawWireSphere(p.position, 0.4f);
     }
 }

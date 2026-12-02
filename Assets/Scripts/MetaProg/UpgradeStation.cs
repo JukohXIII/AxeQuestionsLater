@@ -13,6 +13,8 @@ public class UpgradeStation : MonoBehaviour, IInteractable
 
     private PlayerInteractor interactorInRange;
 
+    public event System.Action<bool> RangeChanged;   // true when the player enters the range, false when they leave
+
     void Reset() => GetComponent<BoxCollider2D>().isTrigger = true;
 
     void Awake()
@@ -39,6 +41,7 @@ public class UpgradeStation : MonoBehaviour, IInteractable
         interactorInRange = interactor;
         interactor.SetCurrent(this);
         if (prompt != null) prompt.Show();
+        RangeChanged?.Invoke(true);
     }
 
     void OnTriggerExit2D(Collider2D other)
@@ -51,9 +54,11 @@ public class UpgradeStation : MonoBehaviour, IInteractable
 
     void Leave()
     {
+        bool wasInRange = interactorInRange != null;
         if (interactorInRange != null) interactorInRange.ClearCurrent(this);
         interactorInRange = null;
         if (prompt != null) prompt.Hide();
+        if (wasInRange) RangeChanged?.Invoke(false);
     }
 
     void OnDrawGizmosSelected()

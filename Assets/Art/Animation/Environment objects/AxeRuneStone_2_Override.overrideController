@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AxeRuneStone_2_Override
+  m_Controller: {fileID: 9100000, guid: 4d9da9ccbd6b1eb47bfc29b6fd887942, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 53f22bfadf0f4164086dd6bbd4fa26d9, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: c3038814ffdb9da4b8ac7bba04047271, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 0599b0fce7c986e4c81b36300b9660cf, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 887ca78cd68a7f54d83b61b35beb7e70, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 64982febb8a2c4843b18a607ab87e186, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: bd4554d32fc7ac441ab2ee952eea123e, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 1c548226352708f47b90ce1bd0085abc, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 07b248fc30bfe7d4186c8410636c3c9e, type: 2}

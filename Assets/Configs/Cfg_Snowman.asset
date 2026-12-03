@@ -31,7 +31,7 @@ MonoBehaviour:
   settleTime: 0.1
   knockdownDuration: 1
   knockdownDelay: 0.25
-  hitstunFallGravity: 30
+  hitstunFallGravity: 10
   deathDelay: 1
   usePlatformNavigation: 0
   launchInset: 0.2

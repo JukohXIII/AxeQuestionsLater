@@ -3,7 +3,7 @@ using UnityEngine.SceneManagement;
 
 public class MainMenu : MonoBehaviour
 {
-    [SerializeField] private string firstStageScene = "Stage 1";
+    [SerializeField] private string firstStageScene = "Hub";
 
     void Start()
     {

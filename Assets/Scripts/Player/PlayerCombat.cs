@@ -467,25 +467,12 @@ public class PlayerCombat : MonoBehaviour
         }
         heldTarget.Release();
         float dealt = PlayerStats.Apply(StatType.Damage, t.damage);
-        Health target = heldTarget.GetComponent<Health>();
-        if (heldTarget.TryGetComponent(out ThrownCollateral collateral))
-        {
-            collateral.Launch(dealt, () =>
-            {
-                ApplyLifeSteal(dealt);
-                AudioManager.Play(Sfx.HitHeavy);
-                StartCoroutine(HitStop(hitStopDuration));
-            });
-            target.TakeHit(0f, dir, t.knockback, t.causesKnockdown);   // launch only: damage on impact
-        }
-        else   // an enemy without ThrownCollateral: old behaviour
-        {
-            target.TakeHit(dealt, dir, t.knockback, t.causesKnockdown);
-            ComboCounter.AddHit();
-            ApplyLifeSteal(dealt);
-            AudioManager.Play(Sfx.HitHeavy);
-            StartCoroutine(HitStop(hitStopDuration));
-        }
+        if (heldTarget.TryGetComponent(out ThrownCollateral collateral)) collateral.Launch();
+        heldTarget.GetComponent<Health>().TakeHit(dealt, dir, t.knockback, t.causesKnockdown);
+        ComboCounter.AddHit();
+        ApplyLifeSteal(dealt);
+        AudioManager.Play(Sfx.HitHeavy);
+        StartCoroutine(HitStop(hitStopDuration));
         heldTarget = null;
         state = PlayerState.Attacking;
         recoveryTime = throwRecovery;

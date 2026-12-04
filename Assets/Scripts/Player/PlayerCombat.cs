@@ -284,6 +284,8 @@ public class PlayerCombat : MonoBehaviour
 
     void BeginAttack(AttackData attack, bool isGrab)
     {
+        float inputX = AttackDirection().x;
+        if (Mathf.Abs(inputX) > 0.5f) playerMovement.SetFacing((int)Mathf.Sign(inputX)); // Turn toward the held direction first, so "turn and hit" works in one press (also between combo hits)
         currentAttack = attack;
         isGrabAttack = isGrab;
         UpdateAttackSpeed();

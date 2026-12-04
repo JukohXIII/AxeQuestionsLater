@@ -85,6 +85,15 @@ public class PlayerGuard : MonoBehaviour
         blockstunTimer = blockstunDuration;
     }
 
+    // Spends stamina for actions like dash
+    public bool TrySpendStamina(float cost)
+    {
+        if (stamina < cost) return false;
+        stamina -= cost;
+        regenTimer = regenDelay;
+        return true;
+    }
+
     void GuardHit()
     {
         StartBlockstun();

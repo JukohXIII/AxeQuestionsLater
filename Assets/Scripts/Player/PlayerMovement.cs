@@ -48,6 +48,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float dashCooldown = 0.4f;
     [SerializeField] private float dashAttackWindow = 0.2f;
     [SerializeField] private float dashBufferTime = 0.25f;
+    [SerializeField] private float dashStaminaCost = 1f;
     private float dashBufferTimer;
 
     [Header ("Air dash")]
@@ -445,8 +446,9 @@ public class PlayerMovement : MonoBehaviour
 
     public bool TryDash()
     {
-        if ((isGrounded || airDashesRemaining > 0) && !isDashing && dashCooldownTimer <= 0 && (playerCombat.state == PlayerCombat.PlayerState.Normal || playerCombat.CanDashCancel))
+        if ((isGrounded || airDashesRemaining > 0) && !isDashing && dashCooldownTimer <= 0 && (playerCombat.state == PlayerCombat.PlayerState.Normal || playerCombat.CanDashCancel) && playerGuard.Stamina >= dashStaminaCost)
         {
+            playerGuard.TrySpendStamina(dashStaminaCost);
             if (playerCombat.CanDashCancel)
             {
                 playerCombat.EndAttack();

@@ -27,6 +27,7 @@ public class AxeProjectile : MonoBehaviour
     [Header("Stick pose")]
     [SerializeField] private float groundStickAngle = -135f;   // head down into the floor
     [SerializeField] private float enemyStickAngle = -45f;     // head forward into the enemy
+    [SerializeField] private float embedDepth = 0.35f;   // how far into the enemy's collider the axe sinks
 
     public event Action OnCaught;   // Lars listens to get the axe back
 
@@ -74,7 +75,7 @@ public class AxeProjectile : MonoBehaviour
                 ComboCounter.AddHit();
                 AudioManager.Play(Sfx.HitHeavy);
                 owner.GetComponent<PlayerCombat>().TriggerHitStop(hitStopDuration);
-                StickTo(hit.transform, h);
+                StickTo(hit.transform, h, hit);
                 return;
             }
         }
@@ -88,14 +89,25 @@ public class AxeProjectile : MonoBehaviour
         }
 
         if (Physics2D.OverlapCircle(transform.position, radius, stickLayers))
-            StickTo(null, null);
+            StickTo(null, null, null);
     }
 
-    void StickTo(Transform target, Health h)
+    void StickTo(Transform target, Health h, Collider2D col)
     {
         state = AxeState.Stuck;
         stuckTo = target;
         stuckHealth = h;
+
+        if (col != null)
+        {
+            // Sink into the body from the side it came from, and keep it within the collider's height
+            Bounds b = col.bounds;
+            float side = Mathf.Sign(velocity.x);
+            float x = b.center.x - side * Mathf.Max(0f, b.extents.x - embedDepth);
+            float y = Mathf.Clamp(transform.position.y, b.min.y + 0.1f, b.max.y - 0.1f);
+            transform.position = new Vector3(x, y, transform.position.z);
+        }
+
         if (target != null) stuckOffset = transform.position - target.position;
         animator.enabled = false;   // stop spinning
         float angle = target != null ? enemyStickAngle : groundStickAngle;

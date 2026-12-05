@@ -13,7 +13,9 @@ public class MainMenu : MonoBehaviour
     public void StartGame()
     {
         RunData.PlayerDamage = 0f;
-        SceneManager.LoadScene(firstStageScene);
+        RunMap.Generate();
+        if (!GameProgress.BeginnerStageDone) { SceneManager.LoadScene(RunMap.HubScene); return; }
+        SceneManager.LoadScene(RunMap.IsGenerated ? RunMap.MapScene : firstStageScene);
     }
 
     public void QuitGame()

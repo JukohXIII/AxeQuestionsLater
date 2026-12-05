@@ -1964,6 +1964,119 @@ BoxCollider2D:
   m_CorrespondingSourceObject: {fileID: 4664522013331943584, guid: 62e281e4898d0b241a944e7e666c7dd8, type: 3}
   m_PrefabInstance: {fileID: 8228175835151559048}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1735312623
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 484561335}
+    m_Modifications:
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3776367047146000866, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+      propertyPath: m_Name
+      value: Victory
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+--- !u!224 &1735312624 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3599500893270140950, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+  m_PrefabInstance: {fileID: 1735312623}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1735312625 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2756516398836152292, guid: 5a02389a5100d7046b739397f265cdcb, type: 3}
+  m_PrefabInstance: {fileID: 1735312623}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2914513ccafb5fe47ac319d2dbcbd9c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VictoryMenu
 --- !u!1 &1750857837
 GameObject:
   m_ObjectHideFlags: 0
@@ -4144,7 +4257,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 36eca91c2f9defb48bfea53ccc45edba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StageManager
-  victoryMenu: {fileID: 0}
+  victoryMenu: {fileID: 1735312625}
   clearDelay: 1.5
   spawner: {fileID: 1836726927}
   enemies: []
@@ -4863,8 +4976,12 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 148818920}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 9146763926725073780, guid: eb78f1384feb3ed4fac6f5bab7518ccd, type: 3}
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 6233345483605572456, guid: eb78f1384feb3ed4fac6f5bab7518ccd, type: 3}
+      insertIndex: 5
+      addedObject: {fileID: 1735312624}
     - targetCorrespondingSourceObject: {fileID: 6233345483605572456, guid: eb78f1384feb3ed4fac6f5bab7518ccd, type: 3}
       insertIndex: -1
       addedObject: {fileID: 115197395}

@@ -29,6 +29,7 @@ public class PlayerAxe : MonoBehaviour
     void OnThrowAxe(InputValue value)
     {
         if (!value.isPressed) return;
+        PlaytestLog.Input("ThrowAxe");
         if (currentAxe == null) StartThrow();
         else Recall();
     }
@@ -37,6 +38,7 @@ public class PlayerAxe : MonoBehaviour
     {
         if (combat.state != PlayerCombat.PlayerState.Normal) return;
         combat.state = PlayerCombat.PlayerState.AxeThrow;
+        PlaytestLog.Action("AxeThrow");
         throwTimer = 0f;
         released = false;
     }
@@ -73,6 +75,8 @@ public class PlayerAxe : MonoBehaviour
 
     public void Recall()
     {
-        if (currentAxe != null) currentAxe.Recall();
+        if (currentAxe == null) return;
+        PlaytestLog.Action("AxeRecall");
+        currentAxe.Recall();
     }
 }

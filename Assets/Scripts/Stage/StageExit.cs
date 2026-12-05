@@ -21,6 +21,16 @@ public class StageExit : MonoBehaviour
             fader.FadeToScene(RunMap.HubScene);
             return;
         }
+        PlaytestLog.Mark("stage_exit", "", health.CurrentHealth);   // health left when the stage was cleared
+        if (completesBeginnerStage)
+        {
+            PlaytestLog.Mark("beginner_cleared");
+            PlaytestLog.StartRun("run");   // closes the beginner log, opens the first real run
+        }
+        else if (startsRun)
+        {
+            PlaytestLog.StartRun(GameProgress.BeginnerStageDone ? "run" : "beginner");
+        }
         if (completesBeginnerStage) GameProgress.CompleteBeginnerStage();
         RunData.PlayerDamage = completesBeginnerStage ? 0f : health.DamagePercent;
         RunData.PlayerMaxHealth = health.MaxHealth;

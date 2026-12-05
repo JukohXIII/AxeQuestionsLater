@@ -368,6 +368,7 @@ public class PlayerMovement : MonoBehaviour
 
     void OnJump(InputValue value)
     {
+        if (value.isPressed) PlaytestLog.Input("Jump");
         if (value.isPressed && isGrounded && CanJumpNow)
         {
             if (moveInput.y < -0.5f && lastPlatform != null && ignoredPlatform == null)
@@ -375,6 +376,7 @@ public class PlayerMovement : MonoBehaviour
                 Physics2D.IgnoreCollision(playerCollider, lastPlatform, true);
                 ignoredPlatform = lastPlatform;
                 dropTimer = dropTime;
+                PlaytestLog.Action("DropThrough");
             }
             else
             {
@@ -382,6 +384,7 @@ public class PlayerMovement : MonoBehaviour
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpVelocity);
                 isGrounded = false;
                 AudioManager.Play(Sfx.Jump);
+                PlaytestLog.Action("Jump");
             }
         }
         else if (value.isPressed && !isGrounded && airJumpsRemaining > 0 && CanJumpNow)
@@ -390,11 +393,13 @@ public class PlayerMovement : MonoBehaviour
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpVelocity);
             airJumpsRemaining--;
             AudioManager.Play(Sfx.AirJump);
+            PlaytestLog.Action("AirJump");
         }
     }
 
     void OnDash(InputValue value)
     {
+        if (value.isPressed) PlaytestLog.Input("Dash");
         if (value.isPressed)
         {
             if (playerCombat.state == PlayerCombat.PlayerState.Attacking)
@@ -449,6 +454,7 @@ public class PlayerMovement : MonoBehaviour
         if ((isGrounded || airDashesRemaining > 0) && !isDashing && dashCooldownTimer <= 0 && (playerCombat.state == PlayerCombat.PlayerState.Normal || playerCombat.CanDashCancel) && playerGuard.Stamina >= dashStaminaCost)
         {
             playerGuard.TrySpendStamina(dashStaminaCost);
+            PlaytestLog.Action(isGrounded ? "Dash" : "AirDash");
             if (playerCombat.CanDashCancel)
             {
                 playerCombat.EndAttack();

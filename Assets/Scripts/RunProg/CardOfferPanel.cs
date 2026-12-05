@@ -21,6 +21,10 @@ public class CardOfferPanel : MonoBehaviour
             if (used) slots[i].Bind(offer[i], Choose);
         }
 
+        var names = new List<string>();
+        foreach (var c in offer) names.Add(c.name);
+        PlaytestLog.Mark("cards_offered", string.Join("|", names));
+
         LockPlayer();
 
         EventSystem.current.SetSelectedGameObject(null);
@@ -29,6 +33,7 @@ public class CardOfferPanel : MonoBehaviour
 
     private void Choose(CardDefinition card)
     {
+        PlaytestLog.Mark("card_picked", card.name);
         RunCards.Take(card);
         AudioManager.Play(Sfx.CardPick);
         gameObject.SetActive(false);

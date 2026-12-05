@@ -58,6 +58,7 @@ public class PlayerCombat : MonoBehaviour
     private Vector2 moveInput;
     private bool attackPressedThisFrame;
     private bool grabPressedThisFrame;
+    private bool swingConnected;   // for the playtest log: did this swing hit anything
 
     // ---------- Attack phases ----------
     [SerializeField] private float hitStopDuration = 0.05f;
@@ -157,6 +158,7 @@ public class PlayerCombat : MonoBehaviour
     {
         if (value.isPressed)
         {
+            PlaytestLog.Input("Attack");
             attackPressedThisFrame = true;
         }
     }
@@ -170,6 +172,7 @@ public class PlayerCombat : MonoBehaviour
     {
         if (value.isPressed)
         {
+            PlaytestLog.Input("Grab");
             grabPressedThisFrame = true;
         }
     }
@@ -287,6 +290,8 @@ public class PlayerCombat : MonoBehaviour
         float inputX = AttackDirection().x;
         if (Mathf.Abs(inputX) > 0.5f) playerMovement.SetFacing((int)Mathf.Sign(inputX)); // Turn toward the held direction first, so "turn and hit" works in one press (also between combo hits)
         currentAttack = attack;
+        swingConnected = false;
+        PlaytestLog.Attack(attack.attackName);
         isGrabAttack = isGrab;
         UpdateAttackSpeed();
         state = PlayerState.Attacking;
@@ -336,6 +341,8 @@ public class PlayerCombat : MonoBehaviour
                         if (grabbable != null)
                         {
                             grabbable.Grab();
+                            swingConnected = true;
+                            PlaytestLog.Hit(currentAttack.attackName, 0f);
                             AudioManager.Play(Sfx.Grab);
                             heldTarget = grabbable;
                             attackHitbox.SetActive(false);
@@ -357,6 +364,8 @@ public class PlayerCombat : MonoBehaviour
                                 knockbackDirection = ((Vector2)hit.transform.position - (Vector2)transform.position).normalized;
                             float dealt = PlayerStats.Apply(StatType.Damage, currentAttack.damage);
                             targetHealth.TakeHit(dealt, knockbackDirection, currentAttack.knockback, currentAttack.causesKnockdown);
+                            swingConnected = true;
+                            PlaytestLog.Hit(currentAttack.attackName, dealt);
                             ComboCounter.AddHit();
                             CurrentAnimation = currentAttack.animationName;   // connected: swap to the hit version
                             ApplyLifeSteal(dealt);
@@ -368,6 +377,7 @@ public class PlayerCombat : MonoBehaviour
             }
             if (phaseTimer <= 0)
             {
+                if (!swingConnected) PlaytestLog.Whiff(currentAttack.attackName);
                 recoveryTime = currentAttack.recovery / AttackSpeedMultiplier;
                 phase = AttackPhase.Recovery;
                 phaseTimer = currentAttack.recovery / AttackSpeedMultiplier;
@@ -469,6 +479,8 @@ public class PlayerCombat : MonoBehaviour
         }
         heldTarget.Release();
         float dealt = PlayerStats.Apply(StatType.Damage, t.damage);
+        PlaytestLog.Attack(ThrowName(t));
+        PlaytestLog.Hit(ThrowName(t), dealt);
         if (heldTarget.TryGetComponent(out ThrownCollateral collateral)) collateral.Launch();
         heldTarget.GetComponent<Health>().TakeHit(dealt, dir, t.knockback, t.causesKnockdown);
         ComboCounter.AddHit();
@@ -483,6 +495,9 @@ public class PlayerCombat : MonoBehaviour
         isComboAttack = false;
         isGrabAttack = false;
     }
+
+    string ThrowName(ThrowData t) =>
+        t == forwardThrow ? "throw_forward" : t == backThrow ? "throw_back" : t == upThrow ? "throw_up" : "throw_down";
 
     void StartThrow(ThrowData t, bool isBackThrow = false)
     {

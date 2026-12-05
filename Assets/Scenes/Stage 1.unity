@@ -4183,7 +4183,7 @@ MonoBehaviour:
   waves:
   - entries:
     - prefab: {fileID: 476157468979207105, guid: 0b80965afa8d54544bcae64b45ffad66, type: 3}
-      count: 1
+      count: 2
     delayBeforeWave: 1.5
     delayBetweenSpawns: 0
   - entries:
@@ -4373,6 +4373,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageExit
   nextSceneName: Stage 2
   fader: {fileID: 8681716306624487442}
+  startsRun: 0
+  completesBeginnerStage: 0
 --- !u!1 &1938403156
 GameObject:
   m_ObjectHideFlags: 0

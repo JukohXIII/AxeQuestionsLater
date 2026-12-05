@@ -16,6 +16,7 @@ public static class RunData
 
     public static void EndRun()
     {
+        PlaytestLog.EndRun();
         RunCards.Clear();
         PlayerDamage = 0f;
         PlayerMaxHealth = 0f;   // hides the health label on the map until the first stage of the next run is over
@@ -24,6 +25,7 @@ public static class RunData
     
     public static void ContinueRun()
     {
+        PlaytestLog.EndRun();
         PlayerDamage = 0f;
         PlayerMaxHealth = 0f;
         RunMap.Generate();

@@ -84,6 +84,7 @@ public class StageManager : MonoBehaviour
     IEnumerator ClearStage()
     {
         yield return new WaitForSeconds(clearDelay);
+        PlaytestLog.Mark("stage_cleared");
 
         if (victoryMenu != null && IsFinalStage)
         {

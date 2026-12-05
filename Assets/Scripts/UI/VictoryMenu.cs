@@ -12,6 +12,7 @@ public class VictoryMenu : MonoBehaviour
 
     public void Show()
     {
+        PlaytestLog.Mark("victory");
         panel.SetActive(true);
 
         // Lars stays still: no more control, and remove the last stick direction

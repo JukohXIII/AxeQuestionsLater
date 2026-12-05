@@ -127,6 +127,7 @@ public class MapScreen : MonoBehaviour
     void OnPick(MapNode node)
     {
         if (leaving || !RunMap.Choose(node)) return;
+        PlaytestLog.Mark("node", node.reward.ToString(), node.floor);
 
         if (node.reward == StageReward.Heal)
         {

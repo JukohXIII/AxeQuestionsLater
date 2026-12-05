@@ -59,7 +59,10 @@ public class PlayerGuard : MonoBehaviour
 
         var state = playerCombat.state;
         if (state == PlayerCombat.PlayerState.Normal && held && playerMovement.IsGrounded && canBlock)
+        {
             playerCombat.state = PlayerCombat.PlayerState.Blocking;
+            PlaytestLog.Action("Block");
+        }
         else if (state == PlayerCombat.PlayerState.Blocking && (!held || !playerMovement.IsGrounded || (guardBroken && !IsInBlockstun)))
             playerCombat.state = PlayerCombat.PlayerState.Normal;
 
@@ -96,6 +99,7 @@ public class PlayerGuard : MonoBehaviour
 
     void GuardHit()
     {
+        PlaytestLog.Action("BlockedHit");
         StartBlockstun();
         stamina -= health.LastGuardCost;
         regenTimer = regenDelay;
@@ -103,7 +107,7 @@ public class PlayerGuard : MonoBehaviour
         {
             stamina = 0f;
             guardBroken = true;
-            
+            PlaytestLog.Action("GuardBreak");
         }
     }
 }

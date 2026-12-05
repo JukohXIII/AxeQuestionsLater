@@ -11,6 +11,7 @@ public class GameOverMenu : MonoBehaviour
     [SerializeField] private string hubScene = "Hub";
     public void Show()
     {
+        PlaytestLog.Mark("death");
         panel.SetActive(true);
         EventSystem.current.SetSelectedGameObject(firstButton);
     }

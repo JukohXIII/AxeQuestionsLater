@@ -14,7 +14,7 @@ public class ResetSaveButton : MonoBehaviour
     #if UNITY_EDITOR || DEVELOPMENT_BUILD || PLAYTEST_TOOLS
         private static readonly bool ToolsEnabled = true;
     #else
-        private static readonly bool ToolsEnable = false;
+        private static readonly bool ToolsEnabled = false;
     #endif
 
     [SerializeField] private Button button;

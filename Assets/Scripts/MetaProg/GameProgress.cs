@@ -15,6 +15,7 @@ public class SaveData
 {
     public int souls;
     public List<UpgradeLevel> upgrades = new ();
+    public bool seenHubUpgrades;
 }
 
 public class GameProgress
@@ -44,6 +45,15 @@ public class GameProgress
     }
 
     public static int Souls => Data.souls;
+
+    public static bool SeenHubUpgrades => Data.seenHubUpgrades;
+
+    public static void MarkHubUpgradesSeen()
+    {
+        if (Data.seenHubUpgrades) return;
+        Data.seenHubUpgrades = true;
+        dirty = true;
+    }
 
     public static void AddSouls(int amount)
     {

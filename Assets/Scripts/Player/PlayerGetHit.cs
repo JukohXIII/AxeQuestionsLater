@@ -4,6 +4,7 @@ public class PlayerGetHit : MonoBehaviour
 {
     [SerializeField] private float hitstunDuration = 0.3f;
     [SerializeField] private float knockdownDuration = 1.2f;
+    [SerializeField] private float landingStun = 0.1f;
 
     // ---------- References ----------
     private Health health;
@@ -15,6 +16,7 @@ public class PlayerGetHit : MonoBehaviour
     private float timer;
     private bool knockdownLanded;
     private float landCheckDelay;
+    private bool wasAirborne;
 
 
     void Awake()
@@ -41,6 +43,7 @@ public class PlayerGetHit : MonoBehaviour
         {
             playerCombat.Interrupt(PlayerCombat.PlayerState.Hurt);
             timer = hitstunDuration;
+            wasAirborne = false;
         }
     }
 
@@ -65,6 +68,11 @@ public class PlayerGetHit : MonoBehaviour
 
         timer -= Time.deltaTime;
         if (timer > 0f) return;
+        if (state == PlayerCombat.PlayerState.Hurt)
+        {
+            if (!playerMovement.IsGrounded) { wasAirborne = true; return; }
+            if (wasAirborne) { wasAirborne = false; timer = landingStun; return; }
+        }
 
         if (state == PlayerCombat.PlayerState.Knockdown) health.IsInvincible = false;
         playerCombat.Interrupt(PlayerCombat.PlayerState.Normal);

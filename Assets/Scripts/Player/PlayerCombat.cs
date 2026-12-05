@@ -53,6 +53,7 @@ public class PlayerCombat : MonoBehaviour
     public int AttackId { get; private set; }
     public bool IsHurt => state == PlayerState.Hurt || state == PlayerState.Knockdown || state == PlayerState.Defeated;
     public float AttackSpeedMultiplier { get; private set; } = 1f;
+    private bool impactReached;
 
     // ---------- Input ----------
     private Vector2 moveInput;
@@ -291,6 +292,7 @@ public class PlayerCombat : MonoBehaviour
         UpdateAttackSpeed();
         state = PlayerState.Attacking;
         phase = AttackPhase.Startup;
+        impactReached = false;
         phaseTimer = attack.startup / AttackSpeedMultiplier;
         PlayAttackAnimation();
         Vector2 checkPos = (Vector2)transform.position + new Vector2(attack.hitboxOffset.x * playerMovement.FacingDirection, attack.hitboxOffset.y);
@@ -306,15 +308,16 @@ public class PlayerCombat : MonoBehaviour
 
     void HandleStartupPhase()
     {
-        if (phase == AttackPhase.Startup && phaseTimer <= 0)
-        {
-            phase = AttackPhase.Active;
-            phaseTimer = currentAttack.active / AttackSpeedMultiplier;
-            attackHitbox.SetActive(true);
-            attackHitbox.transform.localPosition = currentAttack.hitboxOffset;
-            attackHitbox.GetComponent<BoxCollider2D>().size = currentAttack.hitboxSize;
-            hitTargetsThisSwing.Clear();
-        }
+        if (phase != AttackPhase.Startup) return;
+        if (!impactReached && phaseTimer > -0.5f) return;   // wait for the AttackImpact event on the impact frame
+        if (!impactReached) Debug.LogWarning("No AttackImpact event on " + CurrentAnimation + ", opened by the safety timer");
+
+        phase = AttackPhase.Active;
+        phaseTimer = currentAttack.active / AttackSpeedMultiplier;
+        attackHitbox.SetActive(true);
+        attackHitbox.transform.localPosition = currentAttack.hitboxOffset;
+        attackHitbox.GetComponent<BoxCollider2D>().size = currentAttack.hitboxSize;
+        hitTargetsThisSwing.Clear();
     }
 
     void HandleActivePhase()
@@ -581,6 +584,11 @@ public class PlayerCombat : MonoBehaviour
     {
         queuedTimer = 0f;
         queuedMove = Vector2.zero;
+    }
+
+    public void OnAttackImpact()
+    {
+        if (phase == AttackPhase.Startup) impactReached = true;
     }
 
     void OnDrawGizmosSelected()

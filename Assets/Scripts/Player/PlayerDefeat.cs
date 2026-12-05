@@ -101,7 +101,9 @@ public class PlayerDefeat : MonoBehaviour
 
         int facing = playerMovement.FacingDirection;
         Vector2 pos = (Vector2)transform.position + new Vector2(axeDropOffset.x * facing, axeDropOffset.y);
-        GameObject axe = Instantiate(droppedAxePrefab, pos, Quaternion.identity);
+        float angle = droppedAxePrefab.transform.eulerAngles.z;
+        Quaternion rot = Quaternion.Euler(0f, 0f, facing < 0 ? -angle : angle);   // mirror the tilt when facing left
+        GameObject axe = Instantiate(droppedAxePrefab, pos, rot);
         axe.GetComponent<SpriteRenderer>().flipX = facing < 0;   // mirror it when Lars faces left
     }
 }

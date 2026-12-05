@@ -13,6 +13,7 @@ public static class RunMap
     private const float MysteryCardWeight = 30f;
     private const int FirstHealFloor = 2; // the heal node can be on floors 2 to FloorCount - 2
     public const string HubScene = "Hub";
+    public const string BeginnerScene = "BeginnerStage";
     public static bool AtBoss => Current != null && Current.reward == StageReward.Boss;
     private static readonly List<List<MapNode>> floors = new();
     public static IReadOnlyList<List<MapNode>> Floors => floors;

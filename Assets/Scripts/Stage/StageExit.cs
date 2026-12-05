@@ -6,7 +6,8 @@ public class StageExit : MonoBehaviour
     [Tooltip("Used when no map exists (a stage opened on its own for testing).")]
     [SerializeField] private string nextSceneName;
     [SerializeField] private ScreenTransition fader;
-
+    [SerializeField] private bool startsRun;
+    [SerializeField] private bool completesBeginnerStage;
     void OnTriggerEnter2D(Collider2D other)
     {
         if (triggered || !other.CompareTag("Player")) return;
@@ -20,10 +21,15 @@ public class StageExit : MonoBehaviour
             fader.FadeToScene(RunMap.HubScene);
             return;
         }
-        RunData.PlayerDamage = health.DamagePercent;
+        if (completesBeginnerStage) GameProgress.CompleteBeginnerStage();
+        RunData.PlayerDamage = completesBeginnerStage ? 0f : health.DamagePercent;
         RunData.PlayerMaxHealth = health.MaxHealth;
         fader.FadeToScene(DestinationScene());
     }
 
-    string DestinationScene() => RunMap.IsGenerated ? RunMap.MapScene : nextSceneName;
+    string DestinationScene()
+    {
+        if (startsRun && !GameProgress.BeginnerStageDone) return RunMap.BeginnerScene;
+        return RunMap.IsGenerated ? RunMap.MapScene : nextSceneName;
+    } 
 }

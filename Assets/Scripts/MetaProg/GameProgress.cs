@@ -14,6 +14,7 @@ public class UpgradeLevel
 public class SaveData
 {
     public int souls;
+    public bool beginnerStageDone;
     public List<UpgradeLevel> upgrades = new ();
     public bool seenHubUpgrades;
 }
@@ -23,6 +24,7 @@ public class GameProgress
     private static SaveData data;
     private static bool dirty;
     public static event Action SoulsChanged;
+    public static bool BeginnerStageDone => Data.beginnerStageDone;
     private static string FilePath => Path.Combine(Application.persistentDataPath, "save.json");
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -89,6 +91,14 @@ public class GameProgress
             return;
         }
         Data.upgrades.Add(new UpgradeLevel { id = id, level = level});
+    }
+
+    public static void CompleteBeginnerStage()
+    {
+        if (Data.beginnerStageDone) return;
+        Data.beginnerStageDone = true;
+        dirty = true;
+        Save();
     }
 
     private static void Load()

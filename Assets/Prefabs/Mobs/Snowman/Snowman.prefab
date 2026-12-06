@@ -50,6 +50,7 @@ GameObject:
   - component: {fileID: 8643357658695152006}
   - component: {fileID: 90487859987301835}
   - component: {fileID: -2785289664364215887}
+  - component: {fileID: 403167433832661273}
   m_Layer: 8
   m_Name: Snowman
   m_TagString: Untagged
@@ -284,6 +285,22 @@ MonoBehaviour:
   wallBounceSpeed: 8
   wallPopUp: 6
   minWallImpactSpeed: 4
+--- !u!114 &403167433832661273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2568556369983828727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7dae21736fb01014c9c892dbd1b85454, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitShake
+  sprite: {fileID: 2109082340286470874}
+  duration: 0.12
+  strength: 0.15
+  interval: 0.02
 --- !u!1 &3820407132785994691
 GameObject:
   m_ObjectHideFlags: 0

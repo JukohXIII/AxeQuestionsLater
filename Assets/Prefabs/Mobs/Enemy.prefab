@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 7293048066322346256}
   - component: {fileID: 8273643248671535827}
   - component: {fileID: 5295843806168472376}
+  - component: {fileID: 5386389761153007147}
   m_Layer: 8
   m_Name: Enemy
   m_TagString: Untagged
@@ -260,6 +261,22 @@ MonoBehaviour:
   landGrace: 0.1
   hitboxSize: {x: 1, y: 1}
   minSpeed: 2
+--- !u!114 &5386389761153007147
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 476157468979207105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7dae21736fb01014c9c892dbd1b85454, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitShake
+  sprite: {fileID: 6235665106754061419}
+  duration: 0.12
+  strength: 0.15
+  interval: 0.02
 --- !u!1 &2266157878483471962
 GameObject:
   m_ObjectHideFlags: 0

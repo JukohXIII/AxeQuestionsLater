@@ -32,7 +32,7 @@ public class PlayerAnimation : MonoBehaviour
     {
         // Start the landing pose the moment he touches the ground
         bool grounded = playerMovement.IsGrounded;
-        if (grounded && !wasGrounded) landTimer = landDuration;
+        if (grounded && !wasGrounded && !playerCombat.IsHurt) landTimer = landDuration;
         wasGrounded = grounded;
         landTimer -= Time.deltaTime;
 

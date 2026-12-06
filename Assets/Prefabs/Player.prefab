@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1887603894083845274}
   - component: {fileID: 2774214657534436145}
   - component: {fileID: 6039470422745858709}
+  - component: {fileID: 4247896245224968466}
   m_Layer: 7
   m_Name: Sprite
   m_TagString: Untagged
@@ -114,6 +115,18 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &4247896245224968466
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1330099231737251769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d2153ceb675e7045ab8d4533f70c935, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationEventRelay
 --- !u!1 &5609380103463945896
 GameObject:
   m_ObjectHideFlags: 0
@@ -336,6 +349,7 @@ MonoBehaviour:
   dashCooldown: 0.4
   dashAttackWindow: 0.2
   dashBufferTime: 0.25
+  dashStaminaCost: 1
   maxAirDashes: 1
   dashEndSpeed: 5
   enemyLayer:
@@ -358,7 +372,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
   state: 0
-  hitStopDuration: 0.15
+  hitStopDuration: 0.08
   attackBufferTime: 0.2
   lateSwapWindow: 0.08
   comboWindow: 0.3
@@ -400,7 +414,7 @@ MonoBehaviour:
     missAnimationName: 
   - attackName: Neutral Attack-3
     animationName: Lars_groundAttack_overhead
-    startup: 0.16
+    startup: 0.17
     active: 0.1
     recovery: 0.3
     damage: 12
@@ -615,8 +629,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 493e128515279944d9e2a23484115830, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerGetHit
-  hitstunDuration: 0.3
-  knockdownDuration: 1.2
+  hitstunDuration: 0.2
+  knockdownDuration: 0.8
+  landingStun: 0.1
 --- !u!114 &7410913375435318366
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -666,7 +681,7 @@ MonoBehaviour:
   runAwaySpeed: 4.6
   runAwayTime: 1.5
   droppedAxePrefab: {fileID: 3283696898688224494, guid: 66c47d56e8b70af4b9ddf93e2ad67e87, type: 3}
-  axeDropOffset: {x: 1.3, y: -0.2}
+  axeDropOffset: {x: 1.3, y: -0.24}
   axeDropTime: 1.22
 --- !u!114 &7538941072360265176
 MonoBehaviour:

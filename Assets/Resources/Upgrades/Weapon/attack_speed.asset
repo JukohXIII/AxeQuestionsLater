@@ -17,7 +17,7 @@ MonoBehaviour:
   sortOrder: 1
   flatAsPercent: 0
   displayName: Quick strikes
-  description: 
+  description: Speeds up your single attacks (tilts, aerials and dash attack). The neutral combo is not affected.
   icon: {fileID: 0}
   stat: 7
   mode: 1

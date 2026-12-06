@@ -17,7 +17,7 @@ MonoBehaviour:
   sortOrder: 0
   flatAsPercent: 0
   displayName: Vitality
-  description: 
+  description: Raises your maximum health.
   icon: {fileID: 0}
   stat: 0
   mode: 1

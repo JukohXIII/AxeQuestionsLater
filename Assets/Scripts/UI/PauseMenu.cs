@@ -65,6 +65,7 @@ public class PauseMenu : MonoBehaviour
     public void MainMenu()
     {
         Time.timeScale = 1f;   // don't carry the pause into the menu
+        RunData.EndRun();      // leaving a run loses its cards and closes the playtest log
         SceneManager.LoadScene(mainMenuScene);
     }
 

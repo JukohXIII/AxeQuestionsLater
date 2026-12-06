@@ -1435,9 +1435,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
-  m_MinWidth: 380
+  m_MinWidth: -1
   m_MinHeight: -1
-  m_PreferredWidth: 380
+  m_PreferredWidth: 280
   m_PreferredHeight: 520
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1

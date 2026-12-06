@@ -17,9 +17,9 @@ MonoBehaviour:
   sortOrder: 3
   flatAsPercent: 0
   displayName: Combo window
-  description: 
+  description: Gives you more time after a combo hit to press attack again and keep the combo going.
   icon: {fileID: 0}
-  stat: 6
+  stat: 9
   mode: 1
   valuePerLevel: 0.2
   maxLevel: 5

@@ -4995,7 +4995,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 600}
+  m_SizeDelta: {x: 1160, y: 820}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1813016061
 MonoBehaviour:
@@ -5361,8 +5361,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StageExit
   nextSceneName: Map
-  startsRun: 1
   fader: {fileID: 8681716306624487442}
+  startsRun: 1
+  completesBeginnerStage: 0
 --- !u!1 &1963451611
 GameObject:
   m_ObjectHideFlags: 0
@@ -5704,8 +5705,8 @@ MonoBehaviour:
   m_Padding:
     m_Left: 20
     m_Right: 20
-    m_Top: 80
-    m_Bottom: 80
+    m_Top: 90
+    m_Bottom: 100
   m_ChildAlignment: 0
   m_Spacing: 10
   m_ChildForceExpandWidth: 1

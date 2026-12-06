@@ -17,7 +17,7 @@ MonoBehaviour:
   sortOrder: 0
   flatAsPercent: 0
   displayName: Sharpness
-  description: 
+  description: Increases the damage of all your attacks and throws.
   icon: {fileID: 0}
   stat: 6
   mode: 1

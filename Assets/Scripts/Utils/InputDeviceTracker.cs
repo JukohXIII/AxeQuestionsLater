@@ -24,6 +24,18 @@ public static class InputDeviceTracker
     {
         InputSystem.onEvent -= OnEvent;
         InputSystem.onEvent += OnEvent;
+        Application.focusChanged -= OnFocusChanged;
+        Application.focusChanged += OnFocusChanged;
+        ApplyCursor();
+    }
+
+    // The mouse cursor is only shown while the player uses keyboard and mouse
+    static void ApplyCursor() => Cursor.visible = Current == ControlFamily.Keyboard;
+
+    // The OS can reset the cursor when the window loses and regains focus
+    static void OnFocusChanged(bool focused)
+    {
+        if (focused) ApplyCursor();
     }
 
     static void OnEvent(InputEventPtr eventPtr, InputDevice device)
@@ -49,6 +61,7 @@ public static class InputDeviceTracker
     {
         if (family == Current) return;
         Current = family;
+        ApplyCursor();
         Changed?.Invoke();
     }
 }

@@ -58,7 +58,6 @@ public class PlayerMovement : MonoBehaviour
 
     [Header("Enemy overlap")]
     [SerializeField] private LayerMask enemyLayer;
-    private const float EnemyOverlapSpeedMultiplier = 0.5f; // movement speed while overlapping an enemy
     private readonly Collider2D[] overlapBuffer = new Collider2D[4];
     private ContactFilter2D enemyFilter;
 
@@ -169,7 +168,6 @@ public class PlayerMovement : MonoBehaviour
             decel = airDeceleration;
             runBurstTimer = 0;
         }
-        if (IsOverlappingEnemy()) maxSpeed *= EnemyOverlapSpeedMultiplier;
 
         HandleHorizontalMovement();
 

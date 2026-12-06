@@ -17,9 +17,9 @@ MonoBehaviour:
   sortOrder: 2
   flatAsPercent: 0
   displayName: Combo tempo
-  description: 
+  description: Speeds up each hit of the neutral combo.
   icon: {fileID: 0}
-  stat: 6
+  stat: 8
   mode: 1
   valuePerLevel: 0.1
   maxLevel: 5

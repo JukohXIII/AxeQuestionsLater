@@ -17,7 +17,7 @@ MonoBehaviour:
   sortOrder: 1
   flatAsPercent: 0
   displayName: Swiftness
-  description: 
+  description: Raises your movement speed.
   icon: {fileID: 0}
   stat: 1
   mode: 1

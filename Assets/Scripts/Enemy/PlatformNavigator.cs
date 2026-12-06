@@ -13,6 +13,8 @@ public class PlatformEdge
     public float launchMin, launchMax;
     public bool vertical;
     public float requiredJumpVelocity;
+    public float landMin, landMax; // landing range on 'to'
+    public float drift; // vertical jumps: horizontal distance covered while rising
 }
 
 public class PlatformNavigator
@@ -39,7 +41,8 @@ public class PlatformNavigator
     private int edgeIndex;
     private Phase phase;
     private float airbornSince;
-    private const float JumpMargin = 0.4f;
+    private const float JumpMargin = 0.5f;
+    private const float JumpDrift = 1.2f;   // vertical jumps travel this far sideways instead of going straight up
 
     public PlatformNavigator(EnemyController controller)
     {
@@ -113,13 +116,19 @@ public class PlatformNavigator
         return StepApproach();
     }
 
-    private float MinJumpVelocity(float deltaY, float neededDistance, float maxV)
+    private float MinJumpVelocity(float deltaY, float neededDistance, float maxV, float clearDistance = 0f)
     {
         float safety = enemy.Config.jumpReachSafety;
 
         bool Ok(float v)
         {
             if (JumpPhysics.ApexHeight(v, gravity, damping, dt) < deltaY + JumpMargin) return false;
+            if (clearDistance > 0f)
+            {
+                // Jumping off an edge: the body must be past it before coming back down
+                float tc = JumpPhysics.TimeToDescendThrough(v, 0f, gravity, damping, dt);
+                if (tc < 0f || effSpeed * tc * safety < clearDistance) return false;
+            }
             float t = JumpPhysics.TimeToDescendThrough(v, deltaY, gravity, damping, dt);
             return t >= 0f && effSpeed * t * safety >= neededDistance;
         }
@@ -157,14 +166,25 @@ public class PlatformNavigator
             return true;
         }
 
-        enemy.StopHorizontal();
         if (enemy.CanJump())
         {
-            if (edge.vertical) edge.landX = takeoffX;   // straight up: land where it took off
+            // No stop before the jump: the run-up carries into the air
+            if (edge.vertical) edge.landX = DriftLanding(edge, takeoffX);
             enemy.Jump(edge.requiredJumpVelocity);
             BeginAirborne();
         }
+        else enemy.StopHorizontal();
         return true;
+    }
+
+    // Vertical jumps drift toward the player instead of going straight up
+    private float DriftLanding(PlatformEdge edge, float takeoffX)
+    {
+        float toPlayer = enemy.Player.position.x - takeoffX;
+        float dir = Mathf.Abs(toPlayer) > 0.1f
+            ? Mathf.Sign(toPlayer)
+            : ((edge.to.minX + edge.to.maxX) * 0.5f >= takeoffX ? 1f : -1f);
+        return Mathf.Clamp(takeoffX + dir * edge.drift, edge.landMin, edge.landMax);
     }
 
     private void BeginAirborne()
@@ -191,7 +211,8 @@ public class PlatformNavigator
             }
             else
             {
-                // Landed somewhere else than planned: don't retry this link for a while
+                // Landed somewhere else than planned: avoid this link for a while
+                Debug.Log($"[Nav] link #{edge.from.index}->#{edge.to.index} failed: landed on #{(me != null ? me.index.ToString() : "?")}", enemy);
                 edge.blockedUntil = Time.time + BlockDuration;
                 Reset();
             }
@@ -200,6 +221,7 @@ public class PlatformNavigator
 
         if (Time.time - airbornSince > MaxAirTime)
         {
+            Debug.Log($"[Nav] link #{edge.from.index}->#{edge.to.index} failed: still airborne after {MaxAirTime}s", enemy);
             edge.blockedUntil = Time.time + BlockDuration;
             Reset();
             return false;
@@ -231,53 +253,143 @@ public class PlatformNavigator
         return lastPlayerNode;
     }
 
-    // ---------- Path search (Dijkstra, the graph is small) ----------
+    // ---------- Path choice: a weighted walk toward the goal, one edge at a time ----------
+    // Every platform knows its cheapest cost to the goal. At each step the enemy picks among
+    // all outgoing links, a link being likelier the less it detours from the best one.
+    // No enumeration cap, so every starting link stays in the draw.
+    private const int MaxPathEdges = 5;
+    private const int SampleAttempts = 6;
+    private const float PathTemperature = 2.5f;   // higher = more random choices
+    private const float MaxDetour = 6f;           // a link costing more than the best one + this is never taken
+    private const float WalkCostPerUnit = 0.3f;
+    private const float BlockPenalty = 10f;       // a link that recently failed is avoided if another route exists, retried otherwise
+
+    private float[] costToGoal;
+
+    private float LinkCost(PlatformEdge e) => e.cost + (Time.time < e.blockedUntil ? BlockPenalty : 0f);
 
     private List<PlatformEdge> FindPath(PlatformNode from, PlatformNode to)
     {
-        int n = adjacency.Length;
-        var dist = new float[n];
-        var prev = new PlatformEdge[n];
-        var arrivalX = new float[n]; // where we stand on each platform when we get there
-        var done = new bool[n];
-        for (int i = 0; i < n; i++) dist[i] = float.MaxValue;
-        dist[from.index] = 0f;
-        arrivalX[from.index] = enemy.CenterX;
-        float playerX = enemy.Player.position.x;
+        ComputeCostToGoal(to);
+        if (float.IsInfinity(costToGoal[from.index])) return null;
 
-        for (int iter = 0; iter < n; iter++)
+        for (int attempt = 0; attempt < SampleAttempts; attempt++)
         {
-            int u = -1;
-            float best = float.MaxValue;
-            for (int i = 0; i < n; i++)
-                if (!done[i] && dist[i] < best) { best = dist[i]; u = i; }
+            var route = SampleRoute(from, to);
+            if (route != null) return route;
+        }
+        return ShortestRoute(from, to);
+    }
 
-            if (u == -1 || u == to.index) break;
-            done[u] = true;
+    // Cheapest cost from every platform to the goal (blocked links ignored)
+    private void ComputeCostToGoal(PlatformNode goal)
+    {
+        if (costToGoal == null || costToGoal.Length != adjacency.Length)
+            costToGoal = new float[adjacency.Length];
 
-            foreach (var e in adjacency[u])
+        for (int i = 0; i < costToGoal.Length; i++) costToGoal[i] = float.PositiveInfinity;
+        costToGoal[goal.index] = 0f;
+
+        bool changed = true;
+        for (int pass = 0; changed && pass < adjacency.Length; pass++)
+        {
+            changed = false;
+            foreach (var list in adjacency)
             {
-                float takeoffX = Mathf.Clamp(arrivalX[u], e.launchMin, e.launchMax);
-                float landX = e.vertical ? takeoffX : e.landX;
-                float walk = Mathf.Abs(takeoffX - arrivalX[u]);
-
-                float nd = dist[u] + e.cost + walk * 0.3f;
-                if (e.to == to) nd += Mathf.Abs(landX - playerX) * 0.3f;
-
-                if (nd < dist[e.to.index])
+                foreach (var e in list)
                 {
-                    dist[e.to.index] = nd;
-                    prev[e.to.index] = e;
-                    arrivalX[e.to.index] = landX;
+                    float c = LinkCost(e) + costToGoal[e.to.index];
+                    if (c < costToGoal[e.from.index])
+                    {
+                        costToGoal[e.from.index] = c;
+                        changed = true;
+                    }
                 }
             }
         }
-    if (prev[to.index] == null) return null;
+    }
 
-    var result = new List<PlatformEdge>();
-    for (var e = prev[to.index]; e != null; e = prev[e.from.index]) result.Add(e);
-    result.Reverse();
-    return result;
+    private List<PlatformEdge> SampleRoute(PlatformNode from, PlatformNode goal)
+    {
+        var route = new List<PlatformEdge>();
+        var visited = new bool[adjacency.Length];
+        visited[from.index] = true;
+
+        var at = from;
+        float arrivalX = enemy.CenterX;
+
+        while (at != goal)
+        {
+            if (route.Count >= MaxPathEdges) return null;
+
+            var edge = PickEdge(at, arrivalX, visited);
+            if (edge == null) return null;   // dead end: the caller retries
+
+            route.Add(edge);
+            arrivalX = edge.vertical ? Mathf.Clamp(arrivalX, edge.launchMin, edge.launchMax) : edge.landX;
+            visited[edge.to.index] = true;
+            at = edge.to;
+        }
+        return route;
+    }
+
+    private PlatformEdge PickEdge(PlatformNode at, float arrivalX, bool[] visited)
+    {
+        var options = new List<PlatformEdge>();
+        var totals = new List<float>();
+        float best = float.PositiveInfinity;
+
+        foreach (var e in adjacency[at.index])
+        {
+            if (visited[e.to.index]) continue;
+            if (float.IsInfinity(costToGoal[e.to.index])) continue;
+
+            float takeoffX = Mathf.Clamp(arrivalX, e.launchMin, e.launchMax);
+            float total = LinkCost(e) + Mathf.Abs(takeoffX - arrivalX) * WalkCostPerUnit + costToGoal[e.to.index];
+            options.Add(e);
+            totals.Add(total);
+            if (total < best) best = total;
+        }
+        if (options.Count == 0) return null;
+
+        float sum = 0f;
+        var weights = new float[options.Count];
+        for (int i = 0; i < options.Count; i++)
+        {
+            float extra = totals[i] - best;
+            weights[i] = extra > MaxDetour ? 0f : Mathf.Exp(-extra / PathTemperature);
+            sum += weights[i];
+        }
+
+        float roll = Random.value * sum;
+        for (int i = 0; i < options.Count; i++)
+        {
+            roll -= weights[i];
+            if (weights[i] > 0f && roll <= 0f) return options[i];
+        }
+        return options[totals.IndexOf(best)];
+    }
+
+    // Fallback: always the cheapest link, which can't loop since costs are positive
+    private List<PlatformEdge> ShortestRoute(PlatformNode from, PlatformNode goal)
+    {
+        var route = new List<PlatformEdge>();
+        var at = from;
+
+        while (at != goal && route.Count < adjacency.Length)
+        {
+            PlatformEdge pick = null;
+            float pickCost = float.PositiveInfinity;
+            foreach (var e in adjacency[at.index])
+            {
+                float c = LinkCost(e) + costToGoal[e.to.index];
+                if (c < pickCost) { pickCost = c; pick = e; }
+            }
+            if (pick == null) return null;
+            route.Add(pick);
+            at = pick.to;
+        }
+        return at == goal ? route : null;
     }
 
     // ---------- Building the links ----------
@@ -315,6 +427,8 @@ public class PlatformNavigator
 
     private void Add(PlatformEdge e)
     {
+        if (e.to.topY < e.from.topY - MinHeightDifference)
+            Debug.Log($"[Nav] #{e.from.index}->#{e.to.index} drop: {(e.needsJump ? $"JUMP-OFF v={e.requiredJumpVelocity:0.0}" : "WALK-OFF")}");
         var list = adjacency[e.from.index];
         for (int i = 0; i < list.Count; i++)
         {
@@ -349,12 +463,12 @@ public class PlatformNavigator
         {
             float lo = Mathf.Max(aMin, bMin), hi = Mathf.Min(aMax, bMax);
             launchMin = lo; launchMax = hi;
-            launchX = landX = (lo+hi) * 0.5f;
+            launchX = landX = (lo + hi) * 0.5f;
         }
         else if (bMin > aMax) { launchX = launchMin = launchMax = aMax; landX = bMin; }
         else { launchX = launchMin = launchMax = aMin; landX = bMax; }
 
-        float needed = Mathf.Abs(landX - launchX);
+        float needed = overlap ? 0f : Mathf.Abs(landX - launchX);
 
         float apex = JumpPhysics.ApexHeight(cfg.jumpVelocity, gravity, damping, dt);
         if (apex < deltaY + ApexClearance) { Debug.Log($"{tag} REJET: apex {apex:0.00} trop bas"); return; }
@@ -363,15 +477,18 @@ public class PlatformNavigator
         if (t < 0f) { Debug.Log($"{tag} REJET: t<0 (n'atteint pas la hauteur)"); return; }
 
         float reach = effSpeed * t * cfg.jumpReachSafety;
+        if (overlap) needed = Mathf.Min(JumpDrift, reach);   // run-up jump: drift forward while rising
         if (reach < needed) { Debug.Log($"{tag} REJET: portee {reach:0.00} < distance {needed:0.00}"); return; }
 
         float jumpV = MinJumpVelocity(deltaY, needed, cfg.jumpVelocity);
+        if (overlap) landX = Mathf.Clamp(launchX + needed, bMin, bMax);   // gizmo only, recomputed at takeoff
 
         Debug.Log($"{tag} OK");
         Add(new PlatformEdge
         {
             from = a, to = b, launchX = launchX, landX = landX, needsJump = true,
             launchMin = launchMin, launchMax = launchMax, vertical = overlap,
+            landMin = bMin, landMax = bMax, drift = overlap ? needed : 0f,
             cost = 2f + needed * 0.1f,
             requiredJumpVelocity = jumpV
         });
@@ -428,7 +545,7 @@ public class PlatformNavigator
                 from = a, to = b, side = side, needsJump = true,
                 launchX = side * uLaunch, landX = side * uLand,
                 cost = 2f + (uLand - uLaunch) * 0.1f,
-                requiredJumpVelocity = cfg.jumpVelocity,
+                requiredJumpVelocity = MinJumpVelocity(deltaY, uLand - uLaunch, cfg.jumpVelocity, uOut - uLaunch),
             });
         } 
     }

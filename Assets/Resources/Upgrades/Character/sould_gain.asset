@@ -17,7 +17,7 @@ MonoBehaviour:
   sortOrder: 3
   flatAsPercent: 1
   displayName: Soul gain
-  description: 
+  description: Defeated enemies give you more souls.
   icon: {fileID: 0}
   stat: 5
   mode: 0

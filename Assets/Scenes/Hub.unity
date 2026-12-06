@@ -5361,8 +5361,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StageExit
   nextSceneName: Map
-  startsRun: 1
   fader: {fileID: 8681716306624487442}
+  startsRun: 1
+  completesBeginnerStage: 0
 --- !u!1 &1963451611
 GameObject:
   m_ObjectHideFlags: 0

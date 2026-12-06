@@ -1,16 +1,17 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class ComboCounter : MonoBehaviour
 {
-    [SerializeField] private GameObject comboRoot;   // "Combo": parent of both texts
-    [SerializeField] private TMP_Text rankText;
+    [SerializeField] private GameObject comboRoot;   // shown only during a combo (the "Combo xN" text)
+    [SerializeField] private Image rankImage;        // the letter inside the rank circle
     [SerializeField] private TMP_Text comboText;
     [SerializeField] private float resetTime = 2f;
     [SerializeField] private int minHitsToShow = 2;
 
-    [Header("Ranks")]
-    [SerializeField] private string[] ranks = { "D", "C", "B", "A", "S" };
+    [Header("Ranks (same order in both: D, C, B, A, S)")]
+    [SerializeField] private Sprite[] rankSprites;
     [SerializeField] private int[] rankHits = { 5, 10, 20, 35, 50 };
 
     private static ComboCounter instance;
@@ -21,6 +22,7 @@ public class ComboCounter : MonoBehaviour
     {
         instance = this;
         comboRoot.SetActive(false);
+        rankImage.sprite = rankSprites[0];   // start at the lowest rank
     }
 
     public static void AddHit() { if (instance != null) instance.Add(); }
@@ -33,9 +35,10 @@ public class ComboCounter : MonoBehaviour
         if (count >= minHitsToShow)
         {
             comboRoot.SetActive(true);
-            rankText.text = Rank();
-            comboText.text = count + " hits";
+            comboText.text = "Combo x" + count;
         }
+
+        rankImage.sprite = rankSprites[RankIndex()];
     }
 
     void Update()
@@ -49,13 +52,14 @@ public class ComboCounter : MonoBehaviour
     {
         count = 0;
         comboRoot.SetActive(false);
+        rankImage.sprite = rankSprites[0];   // back to lowest rank
     }
 
-    string Rank()
+    int RankIndex()   // 0 = D (default)
     {
-        string rank = "";   // no letter until the first rank
-        for (int i = 0; i < rankHits.Length; i++)
-            if (count >= rankHits[i]) rank = ranks[i];
+        int rank = 0;
+        for (int i = 1; i < rankHits.Length; i++)
+            if (count >= rankHits[i]) rank = i;
         return rank;
     }
 }

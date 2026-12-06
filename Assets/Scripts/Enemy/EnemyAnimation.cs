@@ -10,6 +10,7 @@ public class EnemyAnimation : MonoBehaviour
     private Grabbable grabbable;
     private bool wasGrabbed;
     private bool lastDeadSettled;
+    private bool hitPending;   // a hit landed this frame: replay the hit clip even if we were already in hitstun
 
     void Awake()
     {
@@ -18,8 +19,19 @@ public class EnemyAnimation : MonoBehaviour
         grabbable = GetComponent<Grabbable>();
     }
 
-    void OnEnable() { if (turret != null) turret.Thrown += OnThrown; }
-    void OnDisable() { if (turret != null) turret.Thrown -= OnThrown; }
+    void OnEnable()
+    {
+        if (turret != null) turret.Thrown += OnThrown;
+        enemy.Health.OnHit += OnHit;
+    }
+
+    void OnDisable()
+    {
+        if (turret != null) turret.Thrown -= OnThrown;
+        enemy.Health.OnHit -= OnHit;
+    }
+
+    void OnHit() => hitPending = true;
 
     void OnThrown() => animator.Play(enemy.CurrentAttack.throwClip, 0, 0f);
 
@@ -39,6 +51,17 @@ public class EnemyAnimation : MonoBehaviour
         }
         IEnemyState state = enemy.CurrentState;
         bool deadSettled = state == enemy.Dead && enemy.Dead is DeadState d && d.Settled;
+        if (hitPending)
+        {
+            hitPending = false;
+            if (state == enemy.Hitstun)
+            {
+                // Re-hit while already in hitstun (air juggle): the state doesn't change, so restart the clip by hand
+                lastState = state;
+                animator.Play(enemy.Config.hitClip, 0, 0f);
+                return;
+            }
+        }
         if (state == lastState && deadSettled == lastDeadSettled) return;
         lastState = state;
         lastDeadSettled = deadSettled;

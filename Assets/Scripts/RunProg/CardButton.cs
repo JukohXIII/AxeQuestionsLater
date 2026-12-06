@@ -8,13 +8,17 @@ public class CardButton : MonoBehaviour, ISelectHandler, IDeselectHandler, IPoin
 {
     private const float SelectedScale = 1.1f;   // visual only: the layout does not move
     private const float ScaleSpeed = 14f;
+    private static readonly Color BodyNormal = new Color(0.13f, 0.13f, 0.14f);
+    private static readonly Color BodySelected = new Color(0.24f, 0.24f, 0.26f);
 
     [SerializeField] private TMP_Text nameLabel;
     [SerializeField] private TMP_Text descriptionLabel;
     [SerializeField] private TMP_Text stackLabel;
     [SerializeField] private Image icon;
     [SerializeField] private TMP_Text effectsLabel;
-    [SerializeField] private Outline border;
+    [SerializeField] private Image border;      // the frame: a plain Image behind the tinted body, so the button tint doesn't dim it
+    [SerializeField] private Image divider;
+    [SerializeField] private Image body;        // neutral card background, tinted here instead of by the Button
     private Button button;
     private float targetScale = 1f;
 
@@ -24,6 +28,7 @@ public class CardButton : MonoBehaviour, ISelectHandler, IDeselectHandler, IPoin
     {
         targetScale = 1f;
         transform.localScale = Vector3.one;
+        if (body != null) body.color = BodyNormal;
     }
 
     // Keyboard / gamepad focus
@@ -39,6 +44,7 @@ public class CardButton : MonoBehaviour, ISelectHandler, IDeselectHandler, IPoin
     // Scale is not part of the layout (Child Scale is off), so the other cards stay where they are
     void Update()
     {
+        if (body != null) body.color = Color.Lerp(body.color, targetScale > 1f ? BodySelected : BodyNormal, 1f - Mathf.Exp(-ScaleSpeed * Time.unscaledDeltaTime));
         float current = transform.localScale.x;
         if (Mathf.Approximately(current, targetScale)) return;
         float next = Mathf.Lerp(current, targetScale, 1f - Mathf.Exp(-ScaleSpeed * Time.unscaledDeltaTime));
@@ -52,7 +58,9 @@ public class CardButton : MonoBehaviour, ISelectHandler, IDeselectHandler, IPoin
 
         nameLabel.text = card.displayName;
         nameLabel.color = RarityRules.TextColor(card.rarity);
-        if (border != null) border.effectColor = RarityRules.TextColor(card.rarity);
+        Color frame = RarityRules.BorderColor(card.rarity);
+        if (border != null) border.color = frame;
+        if (divider != null) divider.color = frame;
         descriptionLabel.text = card.description;
         if (effectsLabel != null) effectsLabel.text = card.EffectsText();
         
@@ -62,7 +70,7 @@ public class CardButton : MonoBehaviour, ISelectHandler, IDeselectHandler, IPoin
         if (icon != null)
         {
             icon.sprite = card.icon;
-            icon.enabled = card.icon != null;
+            icon.enabled = card.icon != null;   // the square slot stays, empty, until the card has an icon
         }
 
         button.onClick.RemoveAllListeners();

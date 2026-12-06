@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 [RequireComponent(typeof(Health))]
 public class DamageOverlay : MonoBehaviour
@@ -31,11 +32,21 @@ public class DamageOverlay : MonoBehaviour
         if (target == null) target = GetComponentInChildren<SpriteRenderer>();
 
         // Second renderer, child of the sprite, drawn right above it
-        var gameObject = new GameObject("Damage Overlay");
-        gameObject.transform.SetParent(target.transform, false);
-        overlay = gameObject.AddComponent<SpriteRenderer>();
+        var overlayObject = new GameObject("Damage Overlay");
+        overlayObject.transform.SetParent(target.transform, false);
+        overlay = overlayObject.AddComponent<SpriteRenderer>();
         overlay.sharedMaterial = overlayMaterial != null ? overlayMaterial : target.sharedMaterial;
         overlay.sortingLayerID = target.sortingLayerID;
+        // The sprite and its overlay must sort against the level as ONE unit: a SortingGroup on the enemy
+        // makes the whole enemy take the sprite's original order, and inside it the overlay is just +1.
+        // Without it the overlay (order + 1) would be drawn above platforms that hide the sprite.
+        var group = GetComponentInParent<SortingGroup>();
+        if (group == null)
+        {
+            group = gameObject.AddComponent<SortingGroup>();
+            group.sortingLayerID = target.sortingLayerID;
+            group.sortingOrder = target.sortingOrder;
+        }
         overlay.sortingOrder = target.sortingOrder + 1;
         overlay.color = new Color(overlayColor.r, overlayColor.g, overlayColor.b, 0f);
     }

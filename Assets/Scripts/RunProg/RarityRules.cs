@@ -13,6 +13,11 @@ public static class RarityRules
         return baseWeight[i] * (1f + Mathf.Max(0f, luck) * luckScale[i]);
     }
 
+    // Frame and divider colour: same hues as the text, with a readable grey for Common
+    public static Color BorderColor(CardRarity rarity) => rarity == CardRarity.Common
+        ? new Color(0.78f, 0.78f, 0.80f)
+        : TextColor(rarity);
+
     public static Color TextColor(CardRarity rarity) => rarity switch
     {
         CardRarity.Rare      => new Color(0.45f, 0.70f, 1.00f),   // #73B3FF

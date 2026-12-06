@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: e902da04fecc30c42876c71b9fb03820
+guid: 690c3db6806a86e4c9656fc57cc5743f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 1741569795742619989
-    second: level_S_0
+      213: 4322703725918272080
+    second: HealthBar_bg 1_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,23 +100,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: level_S_0
+      name: HealthBar_bg 1_0
       rect:
         serializedVersion: 2
-        x: 205
-        y: 602
-        width: 410
-        height: 565
+        x: 0
+        y: 0
+        width: 1453
+        height: 543
       alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 122, y: 254, z: 582, w: 200}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 559d9c2808c4b2810800000000000000
-      internalID: 1741569795742619989
+      spriteID: 05abd94d2245dfb30800000000000000
+      internalID: 4322703725918272080
       vertices: []
       indices: 
       edges: []
@@ -125,7 +125,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: b310e6f97328bd34bba2b2a14c211f9b
     internalID: 0
     vertices: []
     indices: 
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      level_S_0: 1741569795742619989
+      HealthBar_bg 1_0: 4322703725918272080
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

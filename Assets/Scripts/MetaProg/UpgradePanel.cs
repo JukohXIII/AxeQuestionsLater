@@ -75,7 +75,7 @@ public class UpgradePanel : MonoBehaviour
 
     public void Refresh()
     {
-        soulsLabel.text = $"Souls: {GameProgress.Souls}";
+        soulsLabel.text = GameProgress.Souls.ToString();   // the flame icon next to the label says what it counts
         foreach (var row in rows) row.Refresh();
         BuildNavigation();
         EnsureSelection();

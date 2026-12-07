@@ -5,7 +5,7 @@ using UnityEngine;
 // so it reacts to both gains (SoulCollector) and spending (UpgradeRow -> TrySpend).
 public class SoulCounter : MonoBehaviour
 {
-    private const string Format = "{0} souls";       // e.g. "Souls: {0}" to add a text prefix
+    private const string Format = "{0}";             // just the number: the flame icon says what it counts
     private const float PunchScale = 1.25f;    // how much the text swells when the value changes
     private const float PunchDuration = 0.2f;
 

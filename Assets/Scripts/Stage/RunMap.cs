@@ -40,9 +40,11 @@ public static class RunMap
         Current = null;
     }
 
-    public static void Generate(IReadOnlyList<StageDefinition> stagePool, StageDefinition bossStage)
+    public static void Generate(IReadOnlyList<StageDefinition> stagePool, StageDefinition bossStage,
+        IReadOnlyList<EncounterDefinition> encounters = null, EncounterDefinition bossEncounter = null)
     {
         Clear();
+        EncounterDefinition lastEncounter = null;
 
         for (int f = 0; f < FloorCount; f++)
         {
@@ -58,11 +60,14 @@ public static class RunMap
                 {
                     node.reward = StageReward.Boss;
                     node.stage = bossStage;
+                    node.encounter = bossEncounter;
                 }
                 else
                 {
                     node.reward = isStart ? StageReward.Cards : PickReward();
                     node.stage = stagePool[Random.Range(0, stagePool.Count)];
+                    node.encounter = PickEncounter(encounters, f, lastEncounter);
+                    lastEncounter = node.encounter ?? lastEncounter;
                 }
                 floor.Add(node);
             }
@@ -85,7 +90,7 @@ public static class RunMap
             Debug.LogError("RunMap: RunMapSettings is missing in Resources or incomplete.");
             return;
         }
-        Generate(settings.stagePool, settings.bossStage);
+        Generate(settings.stagePool, settings.bossStage, settings.encounters, settings.bossEncounter);
     }
 
     // Before the first stage there is no current node: the player picks one on floor 0
@@ -133,6 +138,34 @@ public static class RunMap
         }
     }
 
+    // Weighted pick among the encounters valid on this floor. Avoids the previous pick when there is another choice,
+    // so two nodes in a row don't give the same fight.
+    static EncounterDefinition PickEncounter(IReadOnlyList<EncounterDefinition> encounters, int floor, EncounterDefinition avoid)
+    {
+        if (encounters == null) return null;
+
+        var candidates = new List<EncounterDefinition>();
+        foreach (var e in encounters)
+            if (e != null && e.IsValidOn(floor)) candidates.Add(e);
+
+        if (candidates.Count == 0)
+        {
+            Debug.LogWarning($"RunMap: no encounter is valid on floor {floor}, the stage keeps its own waves.");
+            return null;
+        }
+        if (candidates.Count > 1) candidates.Remove(avoid);
+
+        float total = 0f;
+        foreach (var e in candidates) total += e.weight;
+        float roll = Random.value * total;
+        foreach (var e in candidates)
+        {
+            roll -= e.weight;
+            if (roll <= 0f) return e;
+        }
+        return candidates[candidates.Count - 1];
+    }
+
     static StageReward PickReward()
     {
         float roll = Random.value * (CardsWeight + MysteryCardWeight);
@@ -151,6 +184,7 @@ public static class RunMap
         MapNode heal = candidates[Random.Range(0, candidates.Count)];
         heal.reward = StageReward.Heal;
         heal.stage = null;
+        heal.encounter = null;
     }
 
     // ASCII drawing of the map for debugging, followed by one legend line per node.
@@ -211,7 +245,7 @@ public static class RunMap
         sb.AppendLine("Nodes:");
         foreach (var floor in floors)
             foreach (var node in floor)
-                sb.AppendLine($"  {node.floor}.{node.index}  {node.reward}{(node.stage != null ? "  " + node.stage.sceneName : "")}");
+                sb.AppendLine($"  {node.floor}.{node.index}  {node.reward}{(node.stage != null ? "  " + node.stage.sceneName : "")}{(node.encounter != null ? "  [" + node.encounter.name + "]" : "")}");
 
         return sb.ToString();
     }

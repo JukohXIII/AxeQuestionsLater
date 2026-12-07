@@ -6,4 +6,9 @@ public class RunMapSettings : ScriptableObject
 {
     public StageDefinition[] stagePool;
     public StageDefinition bossStage;
+
+    [Tooltip("Encounters picked for the normal nodes, according to their floor range.")]
+    public EncounterDefinition[] encounters;
+    [Tooltip("Played on the boss node.")]
+    public EncounterDefinition bossEncounter;
 }

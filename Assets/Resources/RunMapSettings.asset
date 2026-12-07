@@ -16,3 +16,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7fd954dffb5198d418c14ea261016341, type: 2}
   - {fileID: 11400000, guid: 090e0e13b6481eb409e2eb85de90b5ac, type: 2}
   bossStage: {fileID: 11400000, guid: ced7b1c5d80c55b4a80220c95052d7a9, type: 2}
+  encounters:
+  - {fileID: 11400000, guid: c972ad4ab8624993816594b0bfe2abd2, type: 2}
+  - {fileID: 11400000, guid: 24ed061382934fae89d0e02f163d42cd, type: 2}
+  - {fileID: 11400000, guid: 35f074fece5047779132a5e484465bed, type: 2}
+  - {fileID: 11400000, guid: 160c668d51314fc8b3789577b50aa7a0, type: 2}
+  - {fileID: 11400000, guid: 8f848828548a4bceb98525472db25871, type: 2}
+  - {fileID: 11400000, guid: 0135f0658ef345f881c43cf5241351cb, type: 2}
+  - {fileID: 11400000, guid: 4bf0f24b69cf4f07945697969359ae8b, type: 2}
+  bossEncounter: {fileID: 11400000, guid: ced6adf0672c4fe3ae672291c3c02ac9, type: 2}

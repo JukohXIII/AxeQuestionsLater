@@ -41,6 +41,15 @@ public class EnemySpawner : MonoBehaviour
 
     private void Start()
     {
+        // The map decides what spawns: the scene's own waves are only used when it is opened without one
+        EncounterDefinition encounter = RunMap.Current?.encounter;
+        if (encounter != null)
+        {
+            waves = encounter.waves;
+            maxAlive = encounter.maxAlive;
+            PlaytestLog.Mark("encounter", encounter.name, RunMap.Current.floor);
+        }
+
         if (player == null)
         {
             var p = GameObject.FindGameObjectWithTag("Player");

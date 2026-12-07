@@ -49,9 +49,15 @@ public class EnemyAnimation : MonoBehaviour
         else if (state == enemy.Attack)
             animator.Play(enemy.CurrentAttack.animationClip, 0, 0f);
         else if (state == enemy.Dead)
+        {
             animator.Play(deadSettled ? cfg.dyingClip : cfg.hitClip, 0, 0f);
+            animator.Update(0f);
+        }
         else if (state == enemy.Hitstun)
+        {
             animator.Play(cfg.hitClip, 0, 0f);
+            animator.Update(0f);
+        }
         else
             animator.Play(cfg.idleClip);
     }

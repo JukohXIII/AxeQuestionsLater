@@ -151,8 +151,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9dcbbd931e94e5246951c3f3ce003a20, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  damagePercent: 0
-  maxDamagePercent: 60
+  maxHealth: 60
 --- !u!114 &1363358098918877851
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -276,7 +275,7 @@ MonoBehaviour:
   groundLayers:
     serializedVersion: 2
     m_Bits: 72
-  bounceDamping: 1.5
+  bounceDamping: 0.9
   minBounceSpeed: 3
   knockbackWindowDuration: 3
   wallLayers:

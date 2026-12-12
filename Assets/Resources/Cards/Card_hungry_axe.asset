@@ -10,15 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 02305f10275bb854e8a4d967df6d4159, type: 3}
-  m_Name: Card_leech
+  m_Name: Card_hungry_axe
   m_EditorClassIdentifier: Assembly-CSharp::CardDefinition
-  displayName: Leech
-  description: Heal a portion of the damage you deal.
+  displayName: Hungry Axe
+  description: Heal a small part of the damage you deal.
   icon: {fileID: 0}
   effects:
   - stat: 10
     mode: 0
-    value: 0.08
+    value: 0.005
   maxStacks: 3
-  weight: 1
-  rarity: 1
+  weight: 100
+  rarity: 0

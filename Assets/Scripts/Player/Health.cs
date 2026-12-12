@@ -29,8 +29,14 @@ public class Health : MonoBehaviour
     public float LastGuardCost { get; private set; }
     // Raised after any hit that dealt damage (not on blocks): the hit entity and the damage dealt
     public static event Action<Health, float> OnAnyDamaged;
+    // Raised when any entity dies: the one that died
+    public static event Action<Health> OnAnyDied;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() => OnAnyDamaged = null;
+    static void ResetStatics()
+    {
+        OnAnyDamaged = null;
+        OnAnyDied = null;
+    }
 
     void Awake()
     {
@@ -58,6 +64,7 @@ public class Health : MonoBehaviour
         {
             IsDead = true;
             OnDeath?.Invoke();
+            OnAnyDied?.Invoke(this);
         }
         else
         {

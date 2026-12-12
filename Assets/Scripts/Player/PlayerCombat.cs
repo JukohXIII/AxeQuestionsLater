@@ -371,7 +371,6 @@ public class PlayerCombat : MonoBehaviour
                             PlaytestLog.Hit(currentAttack.attackName, dealt);
                             ComboCounter.AddHit();
                             CurrentAnimation = currentAttack.animationName;   // connected: swap to the hit version
-                            ApplyLifeSteal(dealt);
                             AudioManager.Play(currentAttack.heavyHit ? Sfx.HitHeavy : Sfx.Hit);
                             StartCoroutine(HitStop(hitStopDuration / AttackSpeedMultiplier));
                         }
@@ -487,7 +486,6 @@ public class PlayerCombat : MonoBehaviour
         if (heldTarget.TryGetComponent(out ThrownCollateral collateral)) collateral.Launch();
         heldTarget.GetComponent<Health>().TakeHit(dealt, dir, t.knockback, t.causesKnockdown);
         ComboCounter.AddHit();
-        ApplyLifeSteal(dealt);
         AudioManager.Play(Sfx.HitHeavy);
         StartCoroutine(HitStop(hitStopDuration));
         heldTarget = null;
@@ -565,12 +563,6 @@ public class PlayerCombat : MonoBehaviour
         CurrentAnimation = null;
         AttackId++;   //makes the getHit clip restart on every new hit
         comboTimer = 0f;
-    }
-
-    void ApplyLifeSteal(float damageDealt)
-    {
-        float ratio = PlayerStats.Apply(StatType.LifeSteal, 0f);
-        if (ratio > 0f) health.Heal(PlayerHealing.Boost(damageDealt * ratio));
     }
 
     void PlaySwingSound()

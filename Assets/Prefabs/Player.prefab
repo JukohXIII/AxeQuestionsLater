@@ -182,6 +182,7 @@ GameObject:
   - component: {fileID: 6962630897928093816}
   - component: {fileID: 2308689520880061551}
   - component: {fileID: 6148429779756537874}
+  - component: {fileID: 3652521568923881710}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -615,8 +616,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9dcbbd931e94e5246951c3f3ce003a20, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  damagePercent: 0
-  maxDamagePercent: 100
+  maxHealth: 100
 --- !u!114 &4006871800368363726
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -736,6 +736,18 @@ MonoBehaviour:
   throwDuration: 0.77
   releaseTime: 0.45
   catchDuration: 0.68
+--- !u!114 &3652521568923881710
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6313414769092845965}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b13fd74e5f8559843a1faf67a06002e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerLifeSteal
 --- !u!1 &8023591662331067518
 GameObject:
   m_ObjectHideFlags: 0

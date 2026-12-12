@@ -348,7 +348,7 @@ MonoBehaviour:
   dashSpeed: 13
   dashDuration: 0.2
   dashCooldown: 0.4
-  dashAttackWindow: 0.2
+  dashAttackWindow: 0.1
   dashBufferTime: 0.25
   dashStaminaCost: 1
   maxAirDashes: 1

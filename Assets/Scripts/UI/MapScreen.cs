@@ -105,7 +105,8 @@ public class MapScreen : MonoBehaviour
         {
             float max = CurrentMaxHealth();
             statusLabel.gameObject.SetActive(max > 0f);
-            statusLabel.text = $"Health {max - RunData.PlayerDamage:0} / {max:0}";
+            float hp = RunData.PlayerMaxHealth > 0f ? RunData.PlayerHealth : max;
+            statusLabel.text = $"Health {hp:0} / {max:0}";
         }
     }
 

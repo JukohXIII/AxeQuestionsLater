@@ -49,7 +49,9 @@ public class PlayerGetHit : MonoBehaviour
 
     void Start()
     {
-        health.SetDamage(RunData.PlayerDamage);   // carry damage over from the previous stage
+        // carry health over from the previous stage (nothing saved = new run, stay at full health)
+        if (RunData.PlayerMaxHealth > 0f)
+            health.Restore(RunData.PlayerHealth);
     }
 
     void Update()

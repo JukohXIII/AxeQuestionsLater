@@ -8,7 +8,7 @@ public static class DevTools
         PlayerStats.ClearPermanent();
         PlayerStats.ClearRun();
         RunCards.Clear();
-        RunData.PlayerDamage = 0f;
+        RunData.PlayerHealth = RunData.PlayerMaxHealth;
         Debug.Log("[DevTools] Save and run state reset");
     }
 }

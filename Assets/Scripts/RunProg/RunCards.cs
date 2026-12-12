@@ -19,8 +19,11 @@ public static class RunCards
     {
         if (!CanTake(card)) return;
         stacks[card] = GetStacks(card) + 1;
+        // Flat effects first, then percent: this is the order CardDefinition.EffectsText previews
         foreach (var e in card.effects)
-            PlayerStats.AddRun(e.stat, e.mode, e.value);
+            if (e.mode == ModifierMode.Flat) PlayerStats.AddRun(e.stat, e.mode, e.value);
+        foreach (var e in card.effects)
+            if (e.mode == ModifierMode.Percent) PlayerStats.AddRun(e.stat, e.mode, e.value);
         Changed?.Invoke();
     }
 

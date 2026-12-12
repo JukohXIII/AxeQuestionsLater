@@ -12,7 +12,7 @@ public class MainMenu : MonoBehaviour
 
     public void StartGame()
     {
-        RunData.PlayerDamage = 0f;
+        RunData.PlayerHealth = RunData.PlayerMaxHealth;
         RunMap.Generate();
         if (!GameProgress.BeginnerStageDone) { SceneManager.LoadScene(RunMap.HubScene); return; }
         PlaytestLog.StartRun("run");   // returning players skip the hub: the run starts here

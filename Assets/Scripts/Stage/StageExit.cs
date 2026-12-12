@@ -32,7 +32,7 @@ public class StageExit : MonoBehaviour
             PlaytestLog.StartRun(GameProgress.BeginnerStageDone ? "run" : "beginner");
         }
         if (completesBeginnerStage) GameProgress.CompleteBeginnerStage();
-        RunData.PlayerDamage = completesBeginnerStage ? 0f : health.DamagePercent;
+        RunData.PlayerHealth = completesBeginnerStage ? health.MaxHealth : health.CurrentHealth;
         RunData.PlayerMaxHealth = health.MaxHealth;
         fader.FadeToScene(DestinationScene());
     }

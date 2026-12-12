@@ -29,7 +29,7 @@ public static class StatText
     static string Absolute(StatType s, float v) => s switch
     {
         StatType.DashCooldown or StatType.ComboWindow => $"{v:0.00}s",
-        StatType.AirJumps => Mathf.RoundToInt(v).ToString(),
+        StatType.AirJumps or StatType.MaxHealth => Mathf.RoundToInt(v).ToString(),   // whole numbers, MaxHealth is rounded when applied
         _ => $"{v:0.#}"
     };
 

@@ -5,13 +5,13 @@ using UnityEngine;
 public class PlayerStatsApplier : MonoBehaviour
 {
     private Health health;
-    private float baseMaxDamagePercent;
+    private float baseMaxHealth;
 
     void Awake()
     {
         health = GetComponent<Health>();
-        baseMaxDamagePercent = health.MaxHealth;
-        StatBases.Register(StatType.MaxHealth, baseMaxDamagePercent);
+        baseMaxHealth = health.MaxHealth;
+        StatBases.Register(StatType.MaxHealth, baseMaxHealth);
     }
 
     void OnEnable()
@@ -24,7 +24,7 @@ public class PlayerStatsApplier : MonoBehaviour
 
     void Refresh()
     {
-        health.SetMaxDamagePercent(PlayerStats.Apply(StatType.MaxHealth, baseMaxDamagePercent));
+        health.SetMaxHealth(PlayerStats.Apply(StatType.MaxHealth, baseMaxHealth));
         health.KnockbackTakenMultiplier = PlayerStats.Apply(StatType.KnockbackTaken, 1f);
     }
 }

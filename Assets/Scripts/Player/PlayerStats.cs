@@ -33,9 +33,23 @@ public static class PlayerStats
         public void Clear() { flat.Clear(); percent.Clear(); }
     }
 
-    // Permanent: hub upgrades, rebuilt from the save. Run: cards, cleared when the run ends.
+    // One card effect, kept in the order it was picked: each one applies to the value as it is at that moment
+    private readonly struct RunModifier
+    {
+        public readonly StatType stat;
+        public readonly ModifierMode mode;
+        public readonly float value;
+        public RunModifier(StatType stat, ModifierMode mode, float value)
+        {
+            this.stat = stat;
+            this.mode = mode;
+            this.value = value;
+        }
+    }
+
+    // Permanent: hub upgrades, rebuilt from the save. Run: cards, in pick order, cleared when the run ends.
     private static readonly Layer permanent = new ();
-    private static readonly Layer run = new ();
+    private static readonly List<RunModifier> run = new ();
 
     public static event Action Changed;
 
@@ -47,19 +61,25 @@ public static class PlayerStats
         Changed = null;
     }
 
-    // (base + flat bonuses) * (1 + sum of percent bonuses). Never below 0.
+    // Hub: (base + flat) * (1 + sum of percent bonuses). Then each card effect in pick order. Never below 0.
     public static float Apply(StatType statType, float baseValue)
     {
-        float flat = permanent.Flat(statType) + run.Flat(statType);
-        float percent = permanent.Percent(statType) + run.Percent(statType);
-        return (baseValue + flat) * Mathf.Max(0f, 1f + percent);
+        float value = (baseValue + permanent.Flat(statType)) * Mathf.Max(0f, 1f + permanent.Percent(statType));
+        foreach (var m in run)
+            if (m.stat == statType) value = ApplyOne(value, m.mode, m.value);
+        return Mathf.Max(0f, value);
     }
 
+    private static float ApplyOne(float value, ModifierMode mode, float amount)
+    {
+        return mode == ModifierMode.Flat ? value + amount : value * (1f + amount);
+    }
+
+    // What the stat would be after taking a card with these summed effects (flat first, then percent, like RunCards.Take does)
     public static float Preview(StatType stat, float baseValue, float addFlat, float addPercent)
     {
-        float flat = permanent.Flat(stat) + run.Flat(stat) + addFlat;
-        float percent = permanent.Percent(stat) + run.Percent(stat) + addPercent;
-        return (baseValue + flat) * Mathf.Max(0f, 1f + percent);
+        float value = Apply(stat, baseValue);
+        return Mathf.Max(0f, (value + addFlat) * (1f + addPercent));
     }
 
     public static void AddPermanent(StatType stat, ModifierMode mode, float value)
@@ -70,7 +90,7 @@ public static class PlayerStats
 
     public static void AddRun(StatType stat, ModifierMode mode, float value)
     {
-        run.Add(stat, mode, value);
+        run.Add(new RunModifier(stat, mode, value));
         Changed?.Invoke();
     }
 

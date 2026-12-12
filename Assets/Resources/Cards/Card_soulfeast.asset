@@ -20,5 +20,5 @@ MonoBehaviour:
     mode: 0
     value: 0.015
   maxStacks: 3
-  weight: 100
-  rarity: 0
+  weight: 1
+  rarity: 1

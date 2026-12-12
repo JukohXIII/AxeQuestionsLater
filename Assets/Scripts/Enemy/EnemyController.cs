@@ -214,7 +214,7 @@ public class EnemyController : MonoBehaviour
     public Collider2D GroundCollider()
     {
         Bounds bounds = collider.bounds;
-        Vector2 size = new Vector2(bounds.size.x * 0.9f, 0.05f);
+        Vector2 size = new (bounds.size.x * 0.98f, 0.05f);
         return Physics2D.BoxCast(bounds.center, size, 0f, Vector2.down,
             bounds.extents.y + 0.05f, groundLayer).collider;
     }

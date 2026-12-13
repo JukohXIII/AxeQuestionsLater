@@ -366,6 +366,7 @@ public class PlayerCombat : MonoBehaviour
                             else
                                 knockbackDirection = ((Vector2)hit.transform.position - (Vector2)transform.position).normalized;
                             float dealt = PlayerStats.Apply(StatType.Damage, currentAttack.damage);
+                            dealt = CritRoll.Apply(dealt, out _);
                             targetHealth.TakeHit(dealt, knockbackDirection, currentAttack.knockback, currentAttack.causesKnockdown);
                             swingConnected = true;
                             PlaytestLog.Hit(currentAttack.attackName, dealt);
@@ -481,6 +482,7 @@ public class PlayerCombat : MonoBehaviour
         }
         heldTarget.Release();
         float dealt = PlayerStats.Apply(StatType.Damage, t.damage);
+        dealt = CritRoll.Apply(dealt, out _);
         PlaytestLog.Attack(ThrowName(t));
         PlaytestLog.Hit(ThrowName(t), dealt);
         if (heldTarget.TryGetComponent(out ThrownCollateral collateral)) collateral.Launch();

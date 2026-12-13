@@ -18,14 +18,20 @@ public static class StatText
         StatType.KnockbackTaken => "Knockback taken",
         StatType.HealingPower   => "Healing power",
         StatType.KillHeal       => "Heal on kill",
+        StatType.CritChance     => "Critical chance",
+        StatType.CritDamage     => "Critical damage",
         _ => stat.ToString()
     };
 
     static bool LowerIsBetter(StatType s) =>
         s == StatType.DashCooldown || s == StatType.KnockbackTaken;
 
-    static float RelativeBase(StatType s) =>
-        (s == StatType.Luck || s == StatType.LifeSteal || s == StatType.KillHeal) ? 0f : 1f;
+    static float RelativeBase(StatType s) => s switch
+    {
+        StatType.Luck or StatType.LifeSteal or StatType.KillHeal or StatType.CritChance => 0f,
+        StatType.CritDamage => CritRoll.BaseMultiplier,
+        _ => 1f
+    };
 
     static string Absolute(StatType s, float v) => s switch
     {

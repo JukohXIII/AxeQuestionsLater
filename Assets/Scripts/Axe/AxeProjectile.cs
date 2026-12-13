@@ -71,7 +71,8 @@ public class AxeProjectile : MonoBehaviour
             if (hit != null && hit.TryGetComponent(out Health h) && !h.IsDead)
             {
                 hasHitEnemy = true;
-                h.TakeHit(damage, new Vector2(Mathf.Sign(velocity.x), 0.3f).normalized, knockback);
+                float dealt = CritRoll.Apply(PlayerStats.Apply(StatType.Damage, damage), out _);
+                h.TakeHit(dealt, new Vector2(Mathf.Sign(velocity.x), 0.3f).normalized, knockback);
                 ComboCounter.AddHit();
                 AudioManager.Play(Sfx.HitHeavy);
                 owner.GetComponent<PlayerCombat>().TriggerHitStop(hitStopDuration);

@@ -49,6 +49,7 @@ public class ThrownCollateral : MonoBehaviour
             float side = Mathf.Sign(hit.transform.position.x - transform.position.x);
             float dealt = CritRoll.Apply(PlayerStats.Apply(StatType.Damage, damage), out _);
             h.TakeHit(dealt, new Vector2(side, 0.5f).normalized, knockback, false);
+            CombatEvents.RaisePlayerHit(new HitInfo(h, dealt, false, HitSource.Collateral));
             ComboCounter.AddHit();
             active = false;
             return;

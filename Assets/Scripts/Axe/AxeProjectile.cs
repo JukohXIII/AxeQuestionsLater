@@ -73,6 +73,7 @@ public class AxeProjectile : MonoBehaviour
                 hasHitEnemy = true;
                 float dealt = CritRoll.Apply(PlayerStats.Apply(StatType.Damage, damage), out _);
                 h.TakeHit(dealt, new Vector2(Mathf.Sign(velocity.x), 0.3f).normalized, knockback);
+                CombatEvents.RaisePlayerHit(new HitInfo(h, dealt, true, HitSource.Axe));
                 ComboCounter.AddHit();
                 AudioManager.Play(Sfx.HitHeavy);
                 owner.GetComponent<PlayerCombat>().TriggerHitStop(hitStopDuration);

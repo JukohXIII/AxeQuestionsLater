@@ -370,6 +370,7 @@ public class PlayerCombat : MonoBehaviour
                             targetHealth.TakeHit(dealt, knockbackDirection, currentAttack.knockback, currentAttack.causesKnockdown);
                             swingConnected = true;
                             PlaytestLog.Hit(currentAttack.attackName, dealt);
+                            CombatEvents.RaisePlayerHit(new HitInfo(targetHealth, dealt, currentAttack.heavyHit, HitSource.Melee));
                             ComboCounter.AddHit();
                             CurrentAnimation = currentAttack.animationName;   // connected: swap to the hit version
                             AudioManager.Play(currentAttack.heavyHit ? Sfx.HitHeavy : Sfx.Hit);
@@ -486,7 +487,9 @@ public class PlayerCombat : MonoBehaviour
         PlaytestLog.Attack(ThrowName(t));
         PlaytestLog.Hit(ThrowName(t), dealt);
         if (heldTarget.TryGetComponent(out ThrownCollateral collateral)) collateral.Launch();
-        heldTarget.GetComponent<Health>().TakeHit(dealt, dir, t.knockback, t.causesKnockdown);
+        Health thrown = heldTarget.GetComponent<Health>();
+        thrown.TakeHit(dealt, dir, t.knockback, t.causesKnockdown);
+        CombatEvents.RaisePlayerHit(new HitInfo(thrown, dealt, true, HitSource.Throw));
         ComboCounter.AddHit();
         AudioManager.Play(Sfx.HitHeavy);
         StartCoroutine(HitStop(hitStopDuration));

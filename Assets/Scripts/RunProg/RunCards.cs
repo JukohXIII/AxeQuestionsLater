@@ -6,6 +6,7 @@ public static class RunCards
     public static event System.Action Changed;
     
     private static readonly Dictionary<CardDefinition, int> stacks = new();
+    private static readonly Dictionary<CardDefinition, List<ICardEffect>> running = new();
     private static CardDefinition[] all;
 
     private static CardDefinition[] All => all ??= Resources.LoadAll<CardDefinition>("Cards");
@@ -24,12 +25,27 @@ public static class RunCards
             if (e.mode == ModifierMode.Flat) PlayerStats.AddRun(e.stat, e.mode, e.value);
         foreach (var e in card.effects)
             if (e.mode == ModifierMode.Percent) PlayerStats.AddRun(e.stat, e.mode, e.value);
+
+        if (!running.TryGetValue(card, out var list))
+        {
+            list = new List<ICardEffect>();
+            foreach (var behaviour in card.behaviours)
+            {
+                ICardEffect fx = behaviour.Create();
+                fx.Start();
+                list.Add(fx);
+            }
+            running[card] = list;
+        }
+        foreach (var fx in list) fx.SetStacks(stacks[card]);
+
         Changed?.Invoke();
     }
 
     public static void Clear()
     {
         stacks.Clear();
+        StopAll();
         PlayerStats.ClearRun();
         Changed?.Invoke();
     }
@@ -65,8 +81,16 @@ public static class RunCards
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
+        StopAll();
         stacks.Clear();
         all = null;
         Changed = null;
     }    
+
+    private static void StopAll()
+    {
+        foreach (var list in running.Values)
+            foreach (var fx in list) fx.Stop();
+        running.Clear();
+    }
 }

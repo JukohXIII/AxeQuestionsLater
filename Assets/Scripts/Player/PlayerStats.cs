@@ -9,7 +9,7 @@ public enum StatType
     // Sharpening stone (Axe)
     Damage, AttackSpeed, ComboSpeed, ComboWindow,
     // Cards only stats
-    LifeSteal, KnockbackTaken, Luck, HealingPower, KillHeal, CritChance, CritDamage
+    LifeSteal, KnockbackTaken, Luck, HealingPower, KillHeal, CritChance, CritDamage, BurnDamage, PoisonDamage
 }
 
 public enum ModifierMode { Flat, Percent }

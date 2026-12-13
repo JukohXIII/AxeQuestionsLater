@@ -20,6 +20,8 @@ public static class StatText
         StatType.KillHeal       => "Heal on kill",
         StatType.CritChance     => "Critical chance",
         StatType.CritDamage     => "Critical damage",
+        StatType.BurnDamage     => "Burn damage",
+        StatType.PoisonDamage   => "Poison damage",
         _ => stat.ToString()
     };
 

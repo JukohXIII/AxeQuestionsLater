@@ -72,6 +72,20 @@ public class Health : MonoBehaviour
         }
     }
 
+    // Damage over time: no knockback, no hitstun, ignores i-frames.
+    // Deliberately does NOT raise OnAnyDamaged: the target health bar must not jump to a burning enemy.
+    public void TakeDot(float amount)
+    {
+        if (IsDead || amount <= 0f) return;
+        currentHealth = Mathf.Max(0f, currentHealth - amount);
+        if (currentHealth <= 0f)
+        {
+            IsDead = true;
+            OnDeath?.Invoke();
+            OnAnyDied?.Invoke(this);
+        }
+    }
+
     public void Heal(float amount)
     {
         if (IsDead || amount <= 0f) return;

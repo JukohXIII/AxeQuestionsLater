@@ -56,13 +56,13 @@ public class Health : MonoBehaviour
         }
 
         currentHealth = Mathf.Max(0f, currentHealth - damageAmount);
+        if (currentHealth <= 0f) IsDead = true;
         OnAnyDamaged?.Invoke(this, damageAmount);
         rb.linearVelocity = knockbackDirection * knockbackForce * KnockbackTakenMultiplier;
         LastHitCausedKnockdown = causesKnockdown;
 
-        if (currentHealth <= 0f)
+        if (IsDead)
         {
-            IsDead = true;
             OnDeath?.Invoke();
             OnAnyDied?.Invoke(this);
         }

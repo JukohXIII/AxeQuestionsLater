@@ -23,7 +23,7 @@ public class PlayerLifeSteal : MonoBehaviour
 
     void HandleDamaged(Health target, float damage)
     {
-        if (target == null) return;
+        if (target == null || target == health) return;
         float ratio = PlayerStats.Apply(StatType.LifeSteal, 0f);
         if (ratio > 0f) health.Heal(PlayerHealing.Boost(damage * ratio));
     }

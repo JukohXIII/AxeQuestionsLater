@@ -12,6 +12,8 @@ public class AxeProjectile : MonoBehaviour
     [SerializeField] private float knockback = 6f;
 
     [Header("Return")]
+    [SerializeField] private float autoReturnTime = 4f;   // seconds stuck before it comes back by itself
+    private float stuckTimer;
     [SerializeField] private float returnSpeed = 25f;
     [SerializeField] private float catchDistance = 0.5f;
 
@@ -55,7 +57,16 @@ public class AxeProjectile : MonoBehaviour
     void Update()
     {
         if (state == AxeState.Flying) Fly();
-        else if (state == AxeState.Stuck) FollowTarget();
+        else if (state == AxeState.Stuck)
+        {
+            FollowTarget();
+            stuckTimer += Time.deltaTime;
+            if (state == AxeState.Stuck && stuckTimer >= autoReturnTime)
+            {
+                PlaytestLog.Action("AxeAutoReturn");
+                StartReturn();
+            }
+        }
         else if (state == AxeState.Returning) ReturnToOwner();
     }
 
@@ -95,6 +106,7 @@ public class AxeProjectile : MonoBehaviour
 
     void StickTo(Transform target, Health h, Collider2D col)
     {
+        stuckTimer = 0f;
         state = AxeState.Stuck;
         stuckTo = target;
         stuckHealth = h;

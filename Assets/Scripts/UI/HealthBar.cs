@@ -28,7 +28,8 @@ public class HealthBar : MonoBehaviour
         float max = health.MaxHealth;
         float current = Mathf.Max(0f, health.CurrentHealth);
 
-        float width = baseWidth + (max - baseMaxHealth) * widthPerHealth;
+        float extra = Mathf.Max(0f, max - baseMaxHealth);                                    // below base HP: no shrinking
+        float width = baseWidth + extra * widthPerHealth;
         bar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);                 // grows with max health
 
         fill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, fillArea.rect.width);  // red art always full length
